@@ -1,0 +1,3264 @@
+!% -~S
+!% $OMIT_UNUSED_ROUTINES=1
+!% $ZCODE_COMPACT_GLOBALS=1
+!% $ZCODE_LESS_DICT_DATA=1
+!% $ZCODE_MAX_INLINE_STRING=9999
+!% $MAX_ABBREVS=96
+!========================================
+! The Cursed Planet
+! Copyright © 2026 Gianluca Girelli
+!========================================
+!Constant DEBUG;
+
+Abbreviate ". ";
+Abbreviate ", ";
+Abbreviate " the ";
+Abbreviate "You";
+Abbreviate "The";
+Abbreviate "Komen";
+Abbreviate "you";
+Abbreviate "'s no";
+Abbreviate "ing";
+Abbreviate "It looks like";
+Abbreviate "Thalos";
+Abbreviate "and";
+Abbreviate "towards";
+Abbreviate "tion";
+Abbreviate "Keeper";
+Abbreviate "are";
+Abbreviate "with";
+Abbreviate "'re";
+Abbreviate "the";
+Abbreviate "re ";
+Abbreviate "'s ";
+Abbreviate "'t ";
+Abbreviate "nd ";
+Abbreviate "not ";
+Abbreviate "to ";
+Abbreviate "is ";
+Abbreviate "hat ";
+Abbreviate "'ve ";
+Abbreviate "of ";
+Abbreviate "already ";
+Abbreviate "reac";
+Abbreviate "Sector ";
+Abbreviate "an ";
+Abbreviate "ut ";
+Abbreviate "vehicle";
+Abbreviate "have ";
+Abbreviate "'d better ";
+Abbreviate "ow ";
+Abbreviate "It ";
+Abbreviate "ly ";
+Abbreviate "st ";
+Abbreviate "ard";
+Abbreviate "some";
+Abbreviate "City";
+Abbreviate "which ";
+Abbreviate ".^^";
+Abbreviate "'ll ";
+Abbreviate "it ";
+Abbreviate "from";
+Abbreviate "nds ";
+Abbreviate "ould";
+Abbreviate "like";
+Abbreviate "lose";
+Abbreviate "visage";
+Abbreviate "proceed ";
+Abbreviate "in ";
+Abbreviate "ook";
+Abbreviate "side";
+Abbreviate "psychic powe";
+Abbreviate " in";
+Abbreviate " th";
+Abbreviate "ere";
+Abbreviate " on";
+Abbreviate " it";
+Abbreviate " co";
+Abbreviate " wa";
+Abbreviate "d a";
+Abbreviate " pla";
+Abbreviate " west";
+Abbreviate " st";
+Abbreviate " no";
+Abbreviate " hi";
+Abbreviate " can";
+Abbreviate " ro";
+Abbreviate " mo";
+Abbreviate " so";
+Abbreviate " enough";
+Abbreviate "Area";
+Abbreviate "whil";
+Abbreviate " fierce battl";
+Abbreviate "des";
+Abbreviate "d by";
+Abbreviate " ma";
+Abbreviate " ha";
+Abbreviate " us";
+Abbreviate " sa";
+Abbreviate " sh";
+Abbreviate "protec";
+Abbreviate " po";
+Abbreviate " search";
+Abbreviate " special";
+Abbreviate " when";
+Abbreviate " go";
+Abbreviate " of";
+Abbreviate " tr";
+Abbreviate " su";
+
+Constant Story "The Cursed Planet";
+Constant Headline "^Morgan Tyler series #2 of 5^Copyright (c) 2026 Gianluca Girelli^https://bdb-project.itch.io^Type ABOUT for further info and credits.^^";
+
+Array UUID_ARRAY string "UUID://fac02cac-ed7a-462c-9298-335d0083e037//";
+#Ifdef UUID_ARRAY;
+#Endif;
+
+Release 1;
+Serial "260712";
+
+!Inform 6 constants
+Constant DEATH_MENTION_UNDO;
+Constant MAX_CARRIED = 10;
+Constant NO_SCORE;
+
+!PunyInform constants
+Constant CUSTOM_ABBREVIATIONS;
+Constant OPTIONAL_EXTENDED_METAVERBS;
+Constant OPTIONAL_EXTENDED_VERBSET;
+Constant OPTIONAL_FULL_DIRECTIONS;
+Constant OPTIONAL_PROVIDE_UNDO;
+Constant RUNTIME_ERRORS 0;!0 for release, 2 for debug
+
+!PunyInform static messages
+Constant MSG_COMMENT_NO_TRANSCRIPT "Comment recorded. Use SCRIPT ON to save future comments in a transcript.^";
+Constant MSG_COMMENT_TRANSCRIPT "Comment recorded.^";
+Constant MSG_PARSER_NO_INPUT "You need to enter a command.";
+Constant MSG_PARSER_UNKNOWN_VERB "That's not a verb I recognise.";
+Constant MSG_SORRY_DEFAULT "Oh, don't apologise.";
+Constant MSG_WAIT_DEFAULT "Time passes...";
+
+!PunyInform dynamic messages
+Constant MSG_CLOSE_NOT_OPEN 1000;
+Constant MSG_LOCK_ALREADY_LOCKED 1001;
+Constant MSG_LOCK_CLOSE_FIRST 1002;
+Constant MSG_LOCK_KEY_DOESNT_FIT 1003;
+Constant MSG_UNLOCK_ALREADY_UNLOCKED 1004;
+Constant MSG_UNLOCK_KEY_DOESNT_FIT 1005;
+
+!Game-specific constants
+Constant CANT_TAKE_VEHICLE_THAT_WAY "You can't take the vehicle that way. You'll have to leave it behind.";
+Constant YOU_NEED_TO_RIDE_VEHICLE "It's a wide open range that way and too far to walk. You'll need to use your vehicle.";
+Constant YOU_NEED_TO_RIDE_tank "It's mostly a marshy area that way and you can't walk on water. You'll need to use a proper vehicle.";
+Constant ENTER_VEHICLE_BEFORE_GOING "Enter your vehicle before going ";
+
+!Replaced actions
+Replace _UpdateDarkness;
+Replace GoSub; !Delete if diagonal directions are used
+Replace LockSub;
+Replace UnlockSub;
+
+Include "globals.h";
+
+!Game-specific variables
+Attribute passable;   !can be traversed with the rover
+
+!========================================
+! Entry point routines
+!========================================
+[ LibraryMessages p_msg p_arg_1 p_arg_2;
+  switch (p_msg)
+  {
+    MSG_CLOSE_NOT_OPEN:
+      print_ret (CTheyreOrIts)noun, " already closed.";
+    MSG_LOCK_ALREADY_LOCKED:
+      print_ret (CTheyreOrIts)noun, " already locked.";
+    MSG_LOCK_CLOSE_FIRST:
+      "You'll have to close ", (ItOrThem)noun, " first.";
+    MSG_LOCK_KEY_DOESNT_FIT:
+      print_ret (The)second, " ", (DoesntOrDont)second, " fit the lock.";
+    MSG_UNLOCK_ALREADY_UNLOCKED:
+      print_ret (CTheyreOrIts)noun, " already unlocked.";
+    MSG_UNLOCK_KEY_DOESNT_FIT:
+      print_ret (The)second, " ", (DoesntOrDont)second, " fit the lock.";
+  }
+  p_arg_1 = p_arg_2;
+];
+
+Include "puny.h";
+
+!========================================
+! Initialisation
+!========================================
+[ Initialise;
+  location = room01;
+  lookmode = 2;
+  move rifle to player;
+  move note to player;
+  no_implicit_actions = true;
+  player.description = PlayerDescription;
+  "^After reaching Earth and revealing what was happening on Thalos, you've been trained by Earth's Government to become a special agent. Your mission was originally to infiltrate Thalos and, backed up by regular troopers, restore democracy on the planet.^^In the meantime, Thalos City fell, Fhenor was killed, and a new ruler, named Komen, established power. Komen found a deranged alchemist, who trained him to use the psychic powers known only to the alchemists. He then persecuted and killed all the alchemists he could find, so that they couldn't use their own psychic powers on him.^^Komen then moved the capital to the fortified Komen City, which was, unsurprisingly, named after himself. If there's a way of counteracting Komen's new-found psychic powers, there's only one man who might know it: the Great Keeper of the Galactic Ways. He's an ancient alchemist now hidden in the radioactive part of the planet.^^After arriving on Thalos and finding out about the changed circumstances, your mission is to find the Great Keeper, find out whether Komen can be defeated or not, and eventually head to the city and complete your mission.^";
+];
+
+!========================================
+! Room 1: Vast Desolate Area
+!========================================
+Object room01 "Vast Desolate Area"
+with
+  description "After landing on the planet, you've reached a vast, desolate area that extends to the north. The rarefied atmosphere, crossed by the rays of a distant sun, paints the sky with eerie colors. The computer does not signal any danger.",
+  n_to room05,
+  before
+  [;
+    Go:
+      if (selected_direction == n_to && player notin vehicle)
+        print_ret (string)YOU_NEED_TO_RIDE_VEHICLE;
+    Hint:
+      if (player notin vehicle)
+        print_ret (string)ENTER_VEHICLE_BEFORE_GOING, "north.";
+  ],
+has passable light;
+
+!----------------------------------------
+! Vast desolate area (floating object)
+!----------------------------------------
+Object "desolate area"
+with
+  name 'vast' 'desolate' 'area' 'rocks',
+  description "There's nothing but rocks, here. Who can live in such a place?",
+  found_in room01 room05 room06 room08,
+has scenery;
+
+!----------------------------------------
+! Rarefied atmosphere (floating object)
+!----------------------------------------
+Object "rarefied atmosphere"
+with
+  name 'rarefied' 'atmosphere' 'of' 'thalos',
+  description "It's difficult to breathe here, but you will not have to stay very long.",
+  found_in room01 room03,
+has scenery;
+
+!----------------------------------------
+! Props
+!----------------------------------------
+Object "props" room01
+with
+  name 'sky' 'eerie' 'colors' 'sun' 'rays' 'landscape',
+  description "In its own way, it's fascinating. But you have no time to spare watching the landscape.",
+has scenery;
+
+!----------------------------------------
+! Mobile exploration vehicle
+!----------------------------------------
+Object vehicle "mobile exploration vehicle" room01
+with
+  article "your",
+  name 'mobile' 'exploration' 'vehicle' 'mev',
+  short_name
+  [;
+    if (player notin self)
+      rfalse;
+    print "MEV";
+    rtrue;
+  ],
+  invent
+  [;
+    if (inventory_stage == 2 && child(self) == 0)
+      rtrue;
+  ],
+  description
+  [;
+    print "This is your mobile exploration vehicle, called ~MEV~ for short, equipped with a computer, for signalling any danger, claws to pick up items without dismounting and a laser cannon with limited autonomy. You can rove around the planet inside the vehicle. ";
+    if (player in self)
+      print "You're currently sitting in it. ";
+    <<Search self>>;
+  ],
+  react_before
+  [;
+    if (player notin self)
+      rfalse;
+    if (noun == nothing)
+      rfalse;
+    if (action == ##Examine or ##Go or ##Shoot)
+      rfalse;
+
+    Take:
+      if (noun has static or scenery)
+        rfalse;
+      if (CommonAncestor(parent(player), noun) == self)
+        rfalse;
+      print "You get ", (the)noun, " with the claws of the MEV and drop it on the floor, ";
+      if (children(player) >= MAX_CARRIED)
+      {
+        move noun to self;
+        "but you can't pick ", (ItOrThem)noun, " up because your hands are full.";
+      }
+      move noun to player;
+      "then pick ", (ItOrThem)noun, " up.";
+
+    Insert, PutOn:
+      if (CommonAncestor(parent(player), second) ~= self)
+        "You can't reach ", (the)second, " while you're in the vehicle.";
+  ],
+  before
+  [ destination;
+    Go:
+      destination = location.(direction_properties_array->selected_direction_index);
+      if (destination ofclass Object)
+      {
+        if (destination has door || destination hasnt passable)
+        {
+          print (string)CANT_TAKE_VEHICLE_THAT_WAY, "^";
+          return 2;
+        }
+      }
+      return 1;
+    Shoot:
+      "Why do you want to damage your vehicle?";
+  ],
+  after
+  [;
+    Enter:
+      print"You get into the mobile exploration vehicle.";
+      if ((beryllium in keeper) && (room04 hasnt general))
+      {
+        give room04 general;
+        "^^Suddenly, a message comes in through your computer.^^~Morgan, come in. Do you copy?~^^It's your commander speaking.^^~I do! What's going on?~^^~The battle is over. It's now safe to proceed east of the dark zone.~^^Some good news, finally. Let's go!";
+      }
+      "";
+    Exit, GetOff:
+      "You get out of the mobile exploration vehicle.";
+  ],
+has enterable static container open;
+
+!----------------------------------------
+! Computer
+!----------------------------------------
+Object computer "computer" vehicle
+with
+  name 'computer',
+  description
+  [;
+    print "It's the in-built mission computer. According to it, the current location ";
+    switch (location)
+    {
+      room01, room04: "is clear of danger.";
+      room05: "is clear of danger. However, it senses a source of radiation towards the north.";
+      room02: "is a highly-radioactive area.";
+      room07: "is safe. However an unstable area is sensed towards the north, while a source of distinctive radiation can be detected towards the east.";
+      room08: "is safe, but it detects an intense magnetic field towards the north.";
+      room12: "is safe, but it indicates the presence of an area called 'the dark zone' towards the east.";
+      room13:
+        if (beryllium notin limbo)
+          "is safe but a fierce battle is going on further east, so you cannot proceed in that direction.";
+      room24: "is safe, and a military area is present towards the north.";
+      default:
+        "is safe.";
+    }
+  ],
+  before
+  [;
+    Pull:
+      "You can't pull the button.";
+    Push:
+      "You already pushed the button, opening the pod. The remote seems not to work any more.";
+    Take:
+      "It's in-built. That means it cannot be taken out of the vehicle.";
+  ]
+has scenery;
+
+!----------------------------------------
+! Laser Cannon
+!----------------------------------------
+Object cannon "laser cannon" vehicle
+with
+  name 'laser' 'cannon',
+  description
+  [;
+    "Your vehicle is equipped with this powerful weapon, which can be used for self defence. You don't plan to shoot anyone with it, but it could be useful for other tasks as well, like shooting rocks that block your vehicle's movements.";
+  ],
+  before
+  [;
+    Take:
+      "It's in-built with the vehicle. Besides, it's too heavy to be carried around.";
+  ]
+has scenery;
+
+!----------------------------------------
+! Claws
+!----------------------------------------
+Object claws "claws" vehicle
+with
+  name 'claws',
+  description
+  [;
+    "Your vehicle is equipped with a pair of claws, useful to pick up items while remaining inside it.";
+  ],
+  before
+  [;
+    Take:
+      "When not in use, the claws retract and disappear inside the vehicle, so you can't take them.";
+  ]
+has scenery pluralname;
+
+!----------------------------------------
+! Photon rifle
+!----------------------------------------
+Object rifle "photon rifle"
+with
+  article "your",
+  name 'photon' 'rifle' 'gun' 'weapon',
+  description
+  [;
+    print "It's your faithful photon rifle that's been with you ever since you escaped Thalos the first time. It's fully charged, and ready to fire. However, since you are now on your home planet and you don't want to accidentally kill anyone, it has been set on STUN. This selection can't be changed.";
+    "";
+  ],
+  before
+  [;
+    Drop, Insert:
+      "This is a deadly place. You'd better keep your rifle with you.";
+    Load:
+      "It's already loaded and fully charged.";
+  ],
+has;
+
+!----------------------------------------
+! Morgan's orders
+!----------------------------------------
+Object note "note"
+with
+  name 'note' 'orders',
+  description
+  [;
+    "It's a note containing your orders for the mission. You can read it more than once, as it will not self-destruct in 5 seconds after you've finished reading it. ";
+  ],
+  before
+  [;
+    Read:
+      if (self in player)
+      {
+        "'According to the plan, you have been deployed to the radioactive area of the planet, where we think the ancient alchemist is hiding. Gain his trust and talk to him to understand if Komen can actually be defeated. At present, our troops are starting the invasion and fighting against Komen's loyalists. By the time you reach Komen City, you shouldn't find any resistance left, so you should be able to freely move within the city. As you know, through the years, Komen has developed enormous psychic powers, so if the alchemist cannot help us, I don't know who else can.^^We're in your hands, agent. Make us proud.'";
+      }
+      else "But you are not holding the document.";
+  ],
+has;
+
+!========================================
+! Room 2: Radioactive Area
+!========================================
+Object room02 "Radioactive Area"
+with
+  description
+  [;
+    print"You've entered an area of intense radioactivity, and it's no wonder Komen's minions don't venture here. ";
+    if (room03 hasnt visited)
+      print"If the Great Keeper is not a legend, he must live somewhere in the vicinity. ";
+    print"A vast sandy plain starts here and extends towards the west. ";
+    if (boulders hasnt general)
+      "Big boulders prevent you from going east, and the only other possible direction is south.";
+    "Now that you destroyed the boulders, you can also go east or south.";
+  ],
+  s_to room05,
+  e_to "Big boulders prevent going in that direction.",
+  w_to room07,
+  before
+  [;
+     Go:
+      if (selected_direction == w_to && player notin vehicle)
+        print_ret (string)YOU_NEED_TO_RIDE_VEHICLE;
+    Hint:
+      if (player notin vehicle)
+        print_ret (string)ENTER_VEHICLE_BEFORE_GOING, "west or south.";
+  ],
+has passable light;
+
+!----------------------------------------
+! Radioactive area
+!----------------------------------------
+Object "radioactive area" room02
+with
+  name 'radioactive' 'area' 'of' 'intense' 'radioactivity',
+  description "As if you haven't got enough troubles already, it's getting even more dangerous with the radioactivity.",
+has scenery;
+
+!----------------------------------------
+! Boulders blocking the southern passage
+!----------------------------------------
+Object boulders "boulders" room02
+with
+
+  article "some",
+  name 'boulder' 'boulders',
+  description
+  [;
+    if (boulders hasnt general)
+      "Big boulders prevent you from going east. Maybe you can get rid of them.";
+    "After you blasted the boulders with the laser cannon, you can proceed eastbound.";
+  ],
+  before
+  [;
+    Shoot:
+      if (boulders has general)
+        "There's no need to keep shooting the boulders.";
+      if (second == nothing)
+        "You need to tell me what you want to use to shoot.";
+      if (second == rifle)
+        "You take aim with your rifle, then remember that it's not powerful enough to shoot at the boulders. Besides, it's locked on stun. What about the cannon that equips your vehicle?";
+      if (second == flamethrower)
+        "Have you ever heard of roasted boulders? Neither have I.";
+      if (second == cannon)
+      {
+        if (player notin vehicle)
+          "The cannon can only be operated from inside your vehicle.";
+        give boulders general;
+        room02.e_to = room03;
+        "You blast the boulders with the cannon, opening a way to the east.";
+      }
+  ],
+has pluralname static;
+
+!========================================
+! Room 3: Outside Keeper's Hut
+!========================================
+Object room03 "Outside Keeper's Hut"
+with
+  description
+  [;
+    if (keeper hasnt general)
+    {
+      keeper.time_left = 0;
+      StartDaemon(keeper);
+      print"In front of you, in the rarefied atmosphere of Thalos, stands the imposing figure of the Great Guardian of the Galactic Ways, a being endowed with extensive powers, devoted to observing everything that happens in the universe, but almost always neutral towards every event. He's also known as the Keeper. Behind him stands a hut, mostly made of metal sheets and iron tubes.";
+    }
+    else
+      print"There's not much to see here, aside from the Keeper's hut. When you are done here you can go back towards the west or enter the hut by going east.";
+    "";
+  ],
+  w_to
+  [;
+    if (keeper hasnt general)
+      StopDaemon(keeper);
+      keeper.time_left = 0;
+    return room02;
+  ],
+  e_to
+  [;
+    if (keeper in room03)
+      "You cannot enter the hut uninvited.";
+    if ((keeper in room04) && (beryllium hasnt moved))
+      "The Keeper said to come back once you had some beryllium.";
+    return room04;
+  ],
+  in_to room04,
+  before
+  [;
+    Hint:
+      if (keeper hasnt general)
+        "You should say your name to him.";
+  ],
+  after
+  [ w1 w2;
+    Say:
+      if (keeper notin room03)
+        "No one is responding to what you are saying.";
+      if (keeper hasnt general)
+      {
+        wn = consult_from;
+        w1 = NextWord();
+        w2 = NextWord();
+        if ((consult_words == 1 && w1 == 'morgan' or 'tyler') || (consult_words == 2 && w1 == 'morgan' && w2 == 'tyler'))
+        {
+          StopDaemon(keeper);
+          give keeper general;
+          print"~You're Morgan Tyler, the son of the old Tyler?~^^All of a sudden, he's friendly towards you. He extends a hand and touches your forehead, then he uses his psychic powers to read your mind and see your mission.^^~I see, my young hero. You achieved a lot, so far, but long is the way. I need some beryllium crystals. Why don't you go and bring me some? We'll talk when you come back.~^^He then retires to his hut.";
+          move keeper to room04;
+          "";
+        }
+        "~You still haven't answered my question~, the old man says.";
+      }
+  ],
+has light;
+
+!----------------------------------------
+! Keeper
+!----------------------------------------
+Object keeper "Keeper" room03
+with
+  article "the",
+  name 'keeper' 'old' 'guardian',
+  description
+  [;
+    print "He's an old man with unearthly features. It is said that he has truly fearsome divinatory and telekinetic powers.";
+    if (beryllium notin self)
+      " As frightening as he may look, he's your only hope, and you should try talking to him.";
+    else
+      "";
+  ],
+  life
+  [;
+    Ask:
+      if (self hasnt general)
+        "You try to ask him a question, but a spark in the man's eyes fills you with fear.";
+      wn = consult_from;
+      switch (NextWord())
+      {
+        'alchemists':
+          "~We are the original Thalos inhabitants. But, as you know already, we are almost alike, you and I, which possibly means we have common ancestors. In time, we developed psychic powers more than physical strength, but unfortunately, Komen was trained in the same arts and fell to the dark side of them.~";
+        'atmosphere':
+          "~It's a little better here, while in the rocky terrains it gets so thin to be deadly if you stay out too long without proper equipment. However, through the years, I adapted to it a bit.";
+        'beryllium':
+          print"~It's a precious metal.";
+          if (beryllium notin keeper)
+            " Why don't you give some to me?~";
+          "~";
+        'dark', 'tower':
+          "~It's the center of our powers, where we gathered to meditate and strengthen our skills. But it's now abandoned.~";
+        'father':
+          "~I knew him well, and I miss him as you do. He was a great person.~";
+        'fhenor', 'darkscepter':
+          "~He was a good guy, or so we thought at the time. We trusted him, but he soon became so greedy and obsessed with power that he turned a peaceful colony into a land to tame. And all the planet with it.~";
+        'earth':
+          "~It's your home, isn't it, the place from where you come from. It's even more in danger now that it has even been before.~";
+        'him', 'himself', 'keeper':
+          "~It looks like I'm the last of my kind. After I'm gone, no one else will remember us, and all of our knowledge will be lost like tears in the rain.~";
+        'hut':
+          "~It's small, but comfy. And he keeps me hidden from Komen.~";
+        'key':
+          "~It opens the door to the tower. You'll find something useful inside it.~";
+        'me', 'myself', 'morgan':
+          "~You are Morgan Tyler. You resemble your father, and seem to have the same kind heart.~";
+        'thalos':
+          "~It used to be a wonderful place, but not anymore. Fhenor first, then Komen. When will all of this madness stop?~";
+        'komen':
+          "~We thought Fhenor was bad, but Komen is even worse and that's why I'm hiding in this place. He needs to be stopped.~";
+        'cursed', 'visage', 'face', 'alien', 'artifact', 'relic':
+          "~It's an ancient artifact, imbued with the power of Thalos. It's the only thing that can counter Komen's psychic powers.~";
+        default:
+          "~I don't know anything about that.~";
+      }
+    Give:
+      if (self hasnt general)
+        "You try to give him an object, but a spark in the man's eyes fills you with fear.";
+      if (beryllium in keeper)
+        "It looks like you have anything else to do, here.";
+      if (noun == beryllium)
+      {
+        move beryllium to keeper;
+        move door_key to player;
+        "The Keeper accepts the beryllium and says, ~I see that you are worthy, Morgan, so listen up. The only way to defeat Komen is with an artifact, called the 'cursed visage'. It's an ancient relic, capable not only to counteract Komen's power, but also of defeating him. Yet, the relic is very dangerous and to get it without being a victim of it's deadly radiation, you will need to wear a protective suit and wrap the artifact in lead fibre. You can find something you need in the dark zone, inside the Dark Tower. To better disguise it, the visage has been hidden in plain sight. You'll understand when you see it.~^^He then takes a key and hands it to you. Without thinking, you take it and put it in your inventory.^^~Now it's time for you to go!~^^~What was the beryllium for?~ you dare to ask before leaving.^^~Actually, I have no use for it~ you hear him saying. ~I was just testing you.~^^He bursts out laughing, and then he goes back to his meditation. It looks like you are done, here.";
+      }
+      else
+        "He's not interested in that.";
+    Show:
+      if (noun == beryllium)
+        "For a brief moment you think you see a smile appearing on the Keeper's face, but you are not sure. Maybe you should give it to him.";
+      if (noun == note)
+      {
+        StopDaemon(keeper);
+        give keeper general;
+        print"~You're Morgan Tyler, the son of the old Tyler?~^^All of a sudden, he's friendly towards you. He extends a hand and touches your forehead, then he uses his psychic powers to read your mind and see your mission.^^~I see, my young hero. You achieved a lot, so far, but long is the way. I need some beryllium crystals. Why don't you go and bring me some? We'll talk when you come back.~^^He then retires to his hut.";
+        move keeper to room04;
+        "";
+      }
+      "He doesn't seem interested in what you are showing to him.";
+    Talk:
+      if (self hasnt general)
+        "~Who are you? And what do you want? You are disturbing my meditation.~";
+      else
+        "~Welcome back, my dear Morgan. Is there any question you wish to ask?~";
+  ],
+  before
+  [;
+    Shoot:
+      if (CantBeShot())
+        rtrue;
+      "Have you gone insane? If you harm him in any way you'll never complete your quest. Besides, you would be dead before even drawing your weapon.";
+  ],
+  daemon
+  [;
+    self.time_left++;
+    switch (self.time_left)
+    {
+      3: "^The old Keeper is tapping his foot. ~Who are you?~ Maybe you should say who you are.";
+      4: "^The old Keeper is looking impatient. ~Go. Now. Or you'll face consequences~. You sense electricity in the air.";
+      6: "^The old Keeper is about to lose his patience. Didn't he ask you who you are?";
+      8: StopDaemon(self);
+         print "^The old Keeper has grown tired of you. Suddenly, he raises his arms in the air and says to you. ~Human, you disturb my meditation. Now you will remove the inconvenience.~ A burst of mental energy transports you elsewhere.^^";
+         self.time_left = 0;
+         PlayerTo(room02);
+         rtrue;
+    }
+  ],
+  time_left 0,
+has animate;
+
+!----------------------------------------
+! Dark tower key
+!----------------------------------------
+Object door_key "brass key"
+with
+  article "a",
+  name 'old' 'brass' 'key',
+  description "It's the key the Keeper gave you. It's made of brass and looks quite old.",
+has;
+
+!----------------------------------------
+! Keeper's Hut
+!----------------------------------------
+Object "keeper's hut" !room03
+with
+  name 'hut' 'construction' 'dwelling' 'home' 'metal' 'sheets' 'iron' 'tubes',
+  description "The Keeper's hut is a simple construction made of metal sheets and iron tubes. Very likely, the inside is much more sophisticated than the outside, possibly insulated from the heat and shielded from the radioactivity.",
+  before
+  [;
+    Enter:
+      if (keeper in room03)
+        "You cannot enter the hut uninvited.";
+      if ((keeper in room04) && (beryllium hasnt moved))
+        "The keeper said to come back once you had some beryllium.";
+      if (self in room03)
+        <<Go FAKE_IN_OBJ>>;
+    Exit:
+      if (self in room04)
+        <<Go FAKE_OUT_OBJ>>;
+  ],
+  found_in room03 room04,
+has scenery;
+
+!========================================
+! Room 4: Inside Keeper's Hut
+!========================================
+Object room04 "Inside Keeper's Hut"
+with
+  description "As you presumed, the inside of the hut is insulated from the heat and shielded from the radioactivity. Aside from that, there's not much here, as the Keeper seems uninterested in furniture. You can exit the hut by going west.",
+  w_to room03,
+  out_to room03,
+has light;
+
+!----------------------------------------
+! Room
+!----------------------------------------
+Object "room" room04
+with
+  name 'furniture' 'room' 'inside',
+  description "There's almost nothing here, and the little you see doesn't seem important.",
+has scenery;
+
+!========================================
+! Room 5: Vast Desolate Area
+!========================================
+Object room05 "Vast Desolate Area"
+with
+  description "The vast, desolate area extends towards the south, while from the north, the computer detects a distinct source of radiation.",
+  n_to room02,
+  s_to room01,
+  before
+  [;
+    Go:
+      if ((selected_direction == n_to || selected_direction == s_to) && player notin vehicle)
+        print_ret (string)YOU_NEED_TO_RIDE_VEHICLE;
+    Hint:
+      if (player notin vehicle)
+        print_ret (string)ENTER_VEHICLE_BEFORE_GOING, "north or south.";
+  ],
+has passable light;
+
+!----------------------------------------
+! Expanse of boulders
+!----------------------------------------
+Object "expanse of boulders" room05
+with
+  name 'expanse' 'of' 'boulders',
+  description "It's wide, and hot. You have nothing to do here.",
+has scenery;
+
+!========================================
+! Room 6: Vast Desolate Area
+!========================================
+Object room06 "Vast Desolate Area"
+with
+  description "A vast, desolate area extends in every direction, becoming more and more impervious so that the only possible way out is back east. In the distance, only the vivid horizon of Thalos can be seen.",
+  e_to room07,
+  before
+  [;
+    Go:
+      if (selected_direction == e_to && player notin vehicle)
+        print_ret (string)YOU_NEED_TO_RIDE_VEHICLE;
+    Hint:
+      if (player notin vehicle)
+        print_ret (string)ENTER_VEHICLE_BEFORE_GOING, "east.";
+  ],
+has passable light;
+
+!----------------------------------------
+! Vivid Horizon of Thalos
+!----------------------------------------
+Object "horizon" room06
+with
+  name 'vivid' 'horizon' 'of' 'thalos',
+  description "Despite the situation, looking at the horizon somehow sooths your soul. At least for a little bit.",
+has scenery;
+
+!----------------------------------------
+! Corpse
+!----------------------------------------
+Object corpse "corpse" room06
+with
+  article "a",
+  name 'corpse' 'soldier',
+  description "The corpse of a soldier, possibly one of Komen's loyalists, lies here, in the middle of nowhere. You can't help thinking that his life wasn't worth enough to his brothers in arms to take him back and give him a proper funeral.",
+  before
+  [;
+    Dig:
+      "You wish you had time to dig a grave for him, but your mission has priority.";
+    Search:
+      "You search the corpse but don't find anything useful.";
+    Push, Pull, Shoot:
+      "Please, show some respect.";
+    Take:
+      "Leave the poor guy where he is. You'll send someone to take him back in due time.";
+  ],
+has static;
+
+!----------------------------------------
+! Flamethrower
+!----------------------------------------
+Object flamethrower "flamethrower" room06
+with
+  name 'flamethrower' 'flame' 'thrower',
+  description
+  [;
+    print"It's a deadly weapon";
+    if (self hasnt moved)
+      print", left here by one of the two opposing forces";
+    print". It bears no emblem, so which one of them, Earth or Thalos, you can't tell. It's ";
+    if (reservoir hasnt general)
+      "not currently loaded.";
+    "fully charged, and ready to fire.";
+  ],
+  before
+  [;
+    Load:
+      if (reservoir has general)
+      {
+       "It's already loaded and fully charged.";
+      }
+      if (second == nothing && reservoir in player)
+      {
+        print "(with the fuel reservoir)^";
+        second = reservoir;
+      }
+      if (second == nothing)
+        "You don't have anything suitable to load it with.";
+      if (second ~= reservoir)
+        "You can't load the flamethrower with ", (ThatOrThose)second, ".";
+      give reservoir general;
+      move reservoir to limbo;
+      "You load the flamethrower with the content of the fuel reservoir.";
+  ],
+has;
+
+!========================================
+! Room 7: Vast Sandy Plain
+!========================================
+Object room07 "Vast Sandy Plain"
+with
+  description "A vast, sandy plain extends from the east to the west. You can also proceed northbound.",
+  n_to room08,
+  e_to room02,
+  w_to room06,
+  before
+  [;
+    Go:
+      if ((selected_direction == n_to || selected_direction == e_to || selected_direction == w_to) && player notin vehicle)
+        print_ret (string)YOU_NEED_TO_RIDE_VEHICLE;
+    Hint:
+      if (player notin vehicle)
+        print_ret (string)ENTER_VEHICLE_BEFORE_GOING, "north, east or west.";
+  ],
+has passable light;
+
+!----------------------------------------
+! Vast flat area
+!----------------------------------------
+Object "sandy plain" room07
+with
+  name 'vast' 'sandy' 'plain' 'sand',
+  description "Here the rocks leave give to the sand, but it's still useless and boring.",
+has scenery;
+
+!========================================
+! Room 8: Desolate Area
+!========================================
+Object room08 "Desolate Area"
+with
+  description "You're crossing another desolate area of the planet, brutally shaped by the frequent and dangerous seismic shocks. To the north, the computer detects an intense magnetic field, while to the east it reports the presence of minerals. From here you can also proceed south.",
+  n_to room12,
+  s_to room07,
+  e_to room09,
+  before
+  [;
+    Go:
+      if ((selected_direction == n_to || selected_direction == e_to || selected_direction == s_to) && player notin vehicle)
+        print_ret (string)YOU_NEED_TO_RIDE_VEHICLE;
+    Hint:
+      if (player notin vehicle)
+        print_ret (string)ENTER_VEHICLE_BEFORE_GOING, "north, east or south.";
+  ],
+has passable light;
+
+!========================================
+! Room 9: Area Rich in Minerals
+!========================================
+Object room09 "Area Rich in Minerals"
+with
+  description "You are now in an area of the planet rich in minerals, to the south of which the computer detects a high rate of humidity in the atmosphere. To the west is the unstable area that you've already crossed.",
+  s_to room14,
+  w_to room08,
+  before
+  [;
+    Go:
+      if ((selected_direction == w_to) && player notin vehicle)
+        print_ret (string)YOU_NEED_TO_RIDE_VEHICLE;
+    Hint:
+      if (player notin vehicle)
+        print_ret (string)ENTER_VEHICLE_BEFORE_GOING, "west.";
+  ],
+has  passable light;
+
+!----------------------------------------
+! Area rich in minerals
+!----------------------------------------
+Object minerals "minerals" room09
+with
+  article "some",
+  name 'area' 'rocks' 'rich' 'in' 'minerals',
+  description
+  [;
+    if (minerals hasnt general)
+      "The rocks shine as if they contain some sort of metal inside.";
+    if (beryllium hasnt moved)
+      "After you blasted the rocks with the laser cannon, some beryllium is now esposed, and you can take it.";
+    "They are just rocks, and you don't need to bother with them any more.";
+  ],
+  before
+  [;
+    Shoot:
+      if (second == nothing)
+        "You need to tell me what you want to use to shoot.";
+      if (second == rifle)
+        "You take aim with your rifle, then remember that it's not powerful enough to shoot at the rocks. Besides, it's locked on stun. What about the cannon that equips your vehicle?";
+      if (second == flamethrower)
+        "Have you ever heard of roasted rocks? Neither have I.";
+      if (second == cannon)
+      {
+        if (player notin vehicle)
+          "The cannon can only be operated from inside your vehicle.";
+        if (minerals hasnt general)
+        {
+          give minerals general;
+          move beryllium to location;
+          "You blast the rocks with the cannon, and see some crystals fall on the ground. Your scans indicate it's beryllium.";
+        }
+        "There's no need to shoot them again, as you've already got what you need.";
+      }
+  ],
+has pluralname static;
+
+!----------------------------------------
+! Beryllium
+!----------------------------------------
+Object beryllium "beryllium"
+with
+  article "some",
+  name 'beryllium' 'crystals',
+  description
+  [;
+    print"You remember from your studies that this metal has unique properties: it's transparent to X-rays, has high thermal stability and conductivity, and when alloyed with copper is used to create non-sparking tools and high-strength springs due to their excellent elasticity and hardness. ";
+    if (keeper in room04)
+      "You wonder why the Keeper needs it.";
+    "Someone may need it.";
+  ],
+has;
+
+!========================================
+! Room 10: Foggy Area
+!========================================
+! removed from game
+
+!========================================
+! Room 11: Stable Area
+!========================================
+! removed from game
+
+!========================================
+! Room 12: Intense Magnetic Field
+!========================================
+Object room12 "Intense Magnetic Field"
+with
+  description "You've entered an area surrounded by an intense magnetic field. From here you can proceed towards the east, where the computer indicates the presence of an area called 'the dark zone', or towards the south.",
+  s_to room08,
+  e_to room13,
+  before
+  [;
+    Go:
+      if ((selected_direction == e_to || selected_direction == s_to) && player notin vehicle)
+        print_ret (string)YOU_NEED_TO_RIDE_VEHICLE;
+    Hint:
+      if (player notin vehicle)
+        print_ret (string)ENTER_VEHICLE_BEFORE_GOING, "east or south.";
+  ],
+has passable light;
+
+!----------------------------------------
+! Intense magnetic field
+!----------------------------------------
+Object "magnetic field" room12
+with
+  name 'intense' 'magnetic' 'field' 'distortion' 'dark' 'zone',
+  description "The intense magnetic field and the distortion it causes mark the boundaries of the dark zone.",
+has scenery;
+
+!========================================
+! Room 13: Dark Zone
+!========================================
+Object room13 "Dark Zone"
+with
+  description "You've entered the dark zone. Towards the south you can see the Dark Tower of Thalos and the door leading inside it. You can leave the dark zone by going west, or you can take the road leading east which curves toward the south in the distance.",
+  s_to tower_door,
+  e_to room20,
+  w_to room12,
+  before
+  [;
+    Go:
+      if ((selected_direction == e_to) && (beryllium notin keeper))
+        "According to your computer, a fierce battle is going on in that direction. Make sure to receive a clearance to proceed, before venturing that way.";
+      if ((selected_direction == e_to || selected_direction == w_to) && player notin vehicle)
+        print_ret (string)YOU_NEED_TO_RIDE_VEHICLE;
+    Hint:
+      if (player notin vehicle)
+        print_ret (string)ENTER_VEHICLE_BEFORE_GOING, "east or west.";
+  ],
+has passable light;
+
+!----------------------------------------
+! Dark zone
+!----------------------------------------
+Object "dark zone" room13
+with
+  name 'dark' 'zone',
+  description "It's an area of intense magnetic distortions, but you don't know much else about it.",
+has scenery;
+
+!----------------------------------------
+! Door to dark tower (floating object)
+!----------------------------------------
+Object tower_door "dark tower door"
+with
+  name 'door',
+  description
+  [;
+    print "It's the door to the dark tower. It's currently ";
+    if (self has open)
+      "open.";
+    "closed.";
+  ],
+  door_dir
+  [;
+    if (self in room13)
+      return s_to;
+    else
+      return n_to;
+  ],
+  door_to
+  [;
+    if (self in room15)
+      return room13;
+    else
+      return room15;
+  ],
+  before
+  [;
+    Shoot:
+      "The Dark Tower is a sacred place where the ancient alchemists learned their arts. Please show some respect.";
+    Touch:
+      "You touch the door in fear, afraid that some hidden mechanism could trigger and zap you. But nothing happens; it's just a door.";
+  ],
+  with_key door_key,
+  found_in room13 room15,
+has door openable lockable locked scenery;
+
+!========================================
+! Room 14: Muddy Area
+!========================================
+Object room14 "Muddy Area"
+with
+  description "To your surprise, you've entered a muddy area, where the computer reported a humidity rate of 90% of the tolerable range. It's quite weird, considering that it borders with sandy plains and desolate areas. It looks like the only way out is towards the north.",
+  n_to room09,
+has light;
+
+!----------------------------------------
+! Muddy area
+!----------------------------------------
+Object "muddy area" room14
+with
+  name 'muddy' 'area' 'mud',
+  description "Thalos has many different biomes, and the landscape keeps changing. One of them is the muddy area where you are now. The only way out is towards the north.",
+has scenery;
+
+!========================================
+! Room 15: Dark Tower of Thalos
+!========================================
+Object room15 "Dark Tower of Thalos"
+with
+  description "You're inside the Dark Tower of Thalos. The place is empty, but it still feels sacred, inspiring respect and awe. There are exits to the north, south and east.",
+  n_to tower_door,
+  s_to room21,
+  e_to room16,
+has light;
+
+!----------------------------------------
+! Dark Tower of Thalos (floating object)
+!----------------------------------------
+Object "Dark Tower of Thalos"
+with
+  name 'dark' 'tower' 'of' 'thalos',
+  description "This is an ancient relic of a past that is now gone. Inside it, the alchemists learned their arts and studied the universe, but it's now abandoned.",
+  found_in room13 room15 room16 room17 room21 room22,
+has scenery;
+
+!========================================
+! Room 16: Dark Empty Room in Dark Tower
+!========================================
+Object room16 "Dark Empty Room"
+with
+  description [;
+    print "You're inside yet another empty room. Long cracks, likely the result of the frequent earthquakes, run along the solid walls, and debris is scattered around. The walls have exits to the south and to the west. ";
+    if (platinum notin slot)
+      "However, in the dark, you have the feeling that another exit could be hidden in the east wall.";
+    "A newly opened passage in the east wall catches your eye.";
+  ],
+  s_to room22,
+  e_to "If there's an opening here, you need to find a way to access it.",
+  w_to room15,
+has light;
+
+!----------------------------------------
+! Empty room
+!----------------------------------------
+Object "empty room" room16
+with
+  name 'dark' 'empty' 'room' 'long' 'cracks' 'on' 'solid' 'wall' 'walls',
+  description "Long cracks run through the walls, possibly as a result of the frequent earthquakes that affect the region.",
+  before
+  [;
+    Touch:
+      if (platinum notin slot)
+        "You touch the walls, and the eastern one seems to conceal an opening, but you're not sure.";
+      "You don't feel anything unusual. An exit now opend in the eastern wall.";
+  ],
+has scenery;
+
+!----------------------------------------
+! Debris
+!----------------------------------------
+Object "debris" room16
+with
+  name 'scattered' 'debris',
+  description
+  [;
+    print"It was produced by the walls cracking under the force of the earthquakes.";
+    if (self hasnt general)
+      " It might be wise to search through the debris.";
+    "";
+  ],
+  before
+  [;
+    Search:
+      if (self hasnt general)
+      {
+        move platinum to room16;
+        give self general;
+        "You search the debris and find a platinum bar.";
+      }
+      "You search the debris again, but don't find anything useful.";
+  ],
+has scenery;
+
+!----------------------------------------
+! Platinum bar
+!----------------------------------------
+Object platinum "platinum bar"
+with
+  name 'platinum' 'bar',
+  description "It's an oddly shaped platinum bar. Someone must have inadvertently lost it, and then the debris falling as a result of the earthquakes must have covered it.",
+  before
+  [;
+    Insert:
+      if (self notin player)
+        "But you are not holding the bar.";
+      if (second == slot)
+      {
+        if (platinum in slot)
+          "You've already put the bar in the slot.";
+        move platinum to slot;
+        room16.e_to = room17;
+        "You hear a noise coming from a nearby room. You should go and investigate.";
+      }
+    Take:
+      if ((location == room21) && (platinum in slot))
+      {
+        move platinum to player;
+        room16.e_to = "The door has now closed again.";
+        "You hear a noise coming from a nearby room. You should go and see.";
+      }
+      if (platinum in player)
+          "You've already taken the bar.";
+  ],
+has;
+
+!========================================
+! Room 17: Hall of Mirrors
+!========================================
+Object room17 "Hall of Mirrors"
+with
+  description
+  [;
+    print"Judging on the huge mirror that ";
+    if (mirror has general)
+      print"used to cover ";
+    else
+      print"covers ";
+    "one of the walls, the room you're in now must be the Hall of Mirrors you remember from the nursery rhymes. Someone used to sing them to you when you were a kid, but you always thought they were just a made-up story. The only exit out of here is towards the west.";
+  ],
+  w_to room16,
+has light;
+
+!----------------------------------------
+! Hall of mirrors
+!----------------------------------------
+Object mirror "hall of mirrors" room17
+with
+  name 'hall' 'of' 'mirror' 'mirrors',
+  description
+  [;
+    print"The mirror is indeed the main feature here. ";
+    if (mirror hasnt general)
+      "Looking closely at it, you think you see something on the other side. Or is it just your imagination?";
+    "Or, rather, it was, since it's now shatterd on the floor.";
+  ],
+  before
+  [;
+    Attack:
+      if (mirror hasnt general)
+      {
+        give mirror general;
+        move shards to room17;
+        move suit to room17;
+        "You break the mirror, shattering it in pieces and revealing a radiation suit that was hidden behind it.";
+      }
+      "You already broke the mirror. You hope this action won't bring misfortune on you as you already had enough of it.";
+    Take:
+      if (mirror hasnt general)
+        "You can't take the mirror.";
+      "It's now only a bunch of shards. Don't bother with it.";
+  ]
+has scenery;
+
+!----------------------------------------
+! Shards
+!----------------------------------------
+Object shards "shards"
+with
+  name 'shards',
+  description "The shards are the remains of the mirror.",
+  before
+  [;
+    Take:
+      "There's no need to bother with them.";
+  ],
+has static pluralname;
+
+!----------------------------------------
+! Radiation suit
+!----------------------------------------
+Object suit "radiation suit"
+with
+  name 'radiation' 'suit',
+  description "According to the old Keeper, it can protect you from the deadly radiation emitted by the cursed visage. For full protection, though, it needs to be coupled with something made of lead fibre.",
+  before
+  [;
+    Disrobe:
+      suit.time_left = 0;
+      StopDaemon(suit);
+      give self ~worn;
+      if (visage in player)
+        StartDaemon(visage);
+      if ((visage in sack) && (sack in player))
+        StartDaemon(sack);
+      "You disrobe the suit. When not under the direct influence of the visage, it repairs itself. Maybe its fibers are composed by nanomachines?";
+    Wear:
+      if (visage in player)
+      {
+        StopDaemon(visage);
+        visage.time_left = 0;
+        StartDaemon(suit);
+        give suit worn;
+        "You wear the suit, which partially protects you by absorbing most of the visage's radiation.";
+      }
+      if (visage in sack)
+      {
+        visage.time_left = 0;
+        suit.time_left = 0;
+        sack.time_left = 0;
+        StopDaemon(visage);
+        StopDaemon(suit);
+        StopDaemon(sack);
+        give suit worn;
+        "You wear the suit. The combined effect of the suit and the sack completely stops the visage's harmful radiation.";
+      }
+  ],
+  daemon
+  [;
+    self.time_left++;
+    switch (self.time_left)
+    {
+      2: "^The suit is absorbing a large amount of deadly radiation, but it won't last long.";
+      3: "^The suit is filling with cracks. That's a bad sign.";
+      4: "^You need to do something now!";
+      5: "^Most of the protective suit disintegrates, projecting tiny fibrous fragments all around. In a moment, you will remain dangerously vulnerable to the deadly radiation of the Cursed Visage.";
+      6: StopDaemon(self);
+         deadflag = 1;
+         "^The power of the cursed visage drains your soul. You kneel on the ground, and then you fall face down. A few moments afterward you are dead. It looks like Thalos will have to wait some more before being freed from its dictator.";
+    }
+  ],
+  time_left 0,
+has clothing;
+
+!========================================
+! Room 18: Unstable Area
+!========================================
+Object room18 "Unstable Area"
+with
+  description "You've reached an unstable area, and you can't progress any further. To the east, the surface of the planet becomes more solid due to the presence of rocks.",
+  e_to room24,
+  before
+  [;
+    Go:
+      if (selected_direction == e_to && player notin vehicle)
+        print_ret (string)YOU_NEED_TO_RIDE_VEHICLE;
+    Hint:
+      if (player notin vehicle)
+        print_ret (string)ENTER_VEHICLE_BEFORE_GOING, "east.";
+  ],
+has passable light;
+
+!========================================
+! Room 19: Military Area West
+!========================================
+Object room19 "Military Area West"
+with
+  description "You're in the west part of the military area, which further expands towards the east. Like in the east area, it bears the sign of a fierce battle. From here you can also proceed southbound.",
+  s_to room24,
+  e_to room20,
+  before
+  [;
+    Go:
+      if ((selected_direction == e_to || selected_direction == s_to) && player notin vehicle)
+        print_ret (string)YOU_NEED_TO_RIDE_VEHICLE;
+    Hint:
+      if (player notin vehicle)
+        print_ret (string)ENTER_VEHICLE_BEFORE_GOING, "east or south.";
+  ],
+has passable light;
+
+!----------------------------------------
+! Military area (floating object)
+!----------------------------------------
+Object "military area"
+with
+  name 'military' 'area',
+  description "It was an area used for military activities, but has now become a deadly ground.",
+  found_in room19 room20,
+has scenery;
+
+!----------------------------------------
+! Burned bodies
+!----------------------------------------
+Object corpses "burnt bodies" room19
+with
+  name 'burnt' 'burned' 'bodies' 'corpses',
+  description "A fierce battle must have been held here, as the ground is covered with bodies. They're so burnt that you can't even make out their uniforms, and you don't know which side they were fighting for. You say a prayer, and promise to make Komen pay for this.",
+  before
+  [;
+    Search:
+      "You find nothing, but you feel sorrow for the cruelty inflicted here.";
+  ],
+has static;
+
+!----------------------------------------
+! Lead fibre sack
+!----------------------------------------
+Object sack "lead fibre sack" room19
+with
+  name 'lead' 'fibre' 'fiber' 'sack',
+  description
+  [;
+    print "It's a lead fibre sack, exactly what you need to carry the artifact around, as the Keeper said. ";
+    if (player notin vehicle)
+      <<Search self>>;
+    "";
+  ],
+  before
+  [;
+    Receive:
+      if (noun ~= visage)
+        "You need the sack to protect yourself from the radiation of the visage. Don't stuff it with anything else.";
+      move visage to sack;
+      StopDaemon(visage);
+      visage.time_left = 0;
+      print"You put the visage into the sack. The lead fibers give you protection agains part of the radiation. ";
+      if (suit has worn)
+      {
+        StopDaemon(suit);
+        suit.time_left = 0;
+        "Since you are wearing the suit, the combined effect of the suit and the sack completely protects you.";
+      }
+      else
+        StartDaemon(sack);
+      "";
+    Empty:
+      if (visage in sack)
+      {
+        if (player in room47)
+        {
+          move visage to room47;
+          StopDaemon(komen);
+          EndingSequence();
+          rtrue;
+        }
+        else
+        {
+          move visage to location;
+          "You empty the sack, dropping the visage to the ground.";
+          ! needs to reset timers
+        }
+      }
+      else "The sack is empty.";
+    Drop:
+      if (visage notin sack)
+      {
+        move sack to location;
+        "You drop the sack.";
+      }
+      if (sack in player)
+      {
+        move sack to location;
+        visage.time_left = 0;
+        suit.time_left = 0;
+        sack.time_left = 0;
+        StopDaemon(visage);
+        StopDaemon(suit);
+        StopDaemon(sack);
+        print"You drop the sack containing the visage";
+        if (suit hasnt worn)
+          " and immediately feel relieved.";
+        ".";
+      }
+      else
+        "You've already dropped the sack.";
+    Take:
+      if (visage in sack)
+      {
+        if (suit hasnt worn)
+        {
+          StartDaemon(sack);
+          "You take the sack containing the visage. It's not enough to stop the radiation it's emitting.";
+        }
+        else
+          "You take the sack, containing the visage. The combined effect of the suit and the sack completely stops its harmful radiation.";
+      }
+  ],
+  daemon
+  [;
+    self.time_left++;
+    switch (self.time_left)
+    {
+      1: "^Although weakened a little by the sack, the powers of the ancient relic are still strong.";
+      2: "^The world around you starts spinning. You'd better do something now!";
+      3: StopDaemon(self);
+         deadflag = 1;
+         "^The power of the cursed visage drains your soul. You kneel on the ground, and then you fall face down. A few moments afterward you are dead. It looks like Thalos will have to wait some more before being freed from its dictator.";
+    }
+  ],
+  time_left 0,
+has container openable open;
+
+!========================================
+! Room 20: Military Area East
+!========================================
+Object room20 "Military Area East"
+with
+  description "The surrounding terrain bears the signs of recent explosions, certainly produced by weapons with high destructive potential. The area extends towards the west. There's also a road leading north which curves toward the west.",
+  n_to room13,
+  w_to room19,
+  before
+  [;
+    Go:
+      if ((selected_direction == n_to || selected_direction == w_to) && player notin vehicle)
+        print_ret (string)YOU_NEED_TO_RIDE_VEHICLE;
+    Hint:
+      if (player notin vehicle)
+        print_ret (string)ENTER_VEHICLE_BEFORE_GOING, "north or west.";
+  ],
+has passable light;
+
+!----------------------------------------
+! Signs of recent explosions
+!----------------------------------------
+Object "signs of recent explosions"
+with
+  name 'signs' 'of' 'recent' 'explosions',
+  description "They are everywhere, so you'd better be careful in case there's some unexploded ordnance.",
+  found_in room19 room20,
+has scenery;
+
+!----------------------------------------
+! Dead soldiers
+!----------------------------------------
+Object dead_soldiers "dead soldiers" room20
+with
+  article "some",
+  name 'dead' 'soldiers' 'corpses' 'bodies',
+  description
+  [;
+    "It looks like these soldiers were caught in the middle of the bombing. They are all dead and there's nothing to do for them.";
+  ],
+  before
+  [;
+    Search:
+      if (self hasnt general)
+      {
+        move reservoir to location;
+        give self general;
+        "You search the soldiers, and discover a fuel reservoir on one of them.";
+      }
+      "You search the soldiers but don't find anything else useful.";
+    Shoot:
+      if (second == nothing)
+        "You should tell me what you want to use for this action.";
+      if (second == rifle)
+        "They are already dead, and pose no danger to you.";
+      if (second == flamethrower)
+      {
+        if (reservoir hasnt general)
+          "It looks like your flamethrower is not loaded.";
+      }
+      "Burning the soldiers won't do any good to you.";
+  ],
+has static;
+
+!----------------------------------------
+! Fuel Reservoir
+!----------------------------------------
+Object reservoir "fuel reservoir"
+with
+  name 'fuel' 'reservoir',
+  description "It's a fuel reservoir. It can power a flamethrower.",
+  before
+  [;
+    Insert:
+      if (second == flamethrower)
+        <<Load second self>>;
+  ],
+has;
+
+!========================================
+! Room 21: Strange Room
+!========================================
+Object room21 "Strange Room"
+with
+  description "This room might have been the main one inside the tower. Dents and grooves on the walls indicate it once held various kinds of furniture, but you can't tell of which type. On one of the walls, you can see a slot. There are exits to the north and east.",
+  n_to room15,
+  e_to room22,
+has light;
+
+!----------------------------------------
+! Strange room
+!----------------------------------------
+Object "strange room" room21
+with
+  name 'strange' 'room' 'dents' 'grooves' 'on' 'walls',
+  description "The grooves and dents on the wall show that this room was once extensively used, but by whom you can't tell.",
+has scenery;
+
+!----------------------------------------
+! Slot
+!----------------------------------------
+Object slot "slot" room21
+  with
+    name 'slot',
+    description [;
+      print "It's a big slot, oddly shaped. ";
+      if (platinum hasnt moved)
+        print"You wonder what function it might have. ";
+      <<Search(self)>>;
+    ],
+    before
+    [;
+      Receive:
+        if (noun ~= platinum)
+          "You cannot put that in the slot.";
+    ],
+  has static container open;
+
+!========================================
+! Room 22: Small Dark Room
+!========================================
+Object room22 "Small Dark Room"
+with
+  description "You've entered a small room shrouded in darkness from which exits branch off to the north and west.",
+  n_to room16,
+  w_to room21,
+has light;
+
+!----------------------------------------
+! Small dark room
+!----------------------------------------
+Object "room" room22
+with
+  name 'small' 'dark' 'room',
+  description "This is yet another room whose purpose is unknown to you. You search it for a little while, then desist as you cannot find anything useful.",
+has scenery;
+
+!========================================
+! Room 23: Intense Magnetic Force
+!========================================
+! removed from game
+
+!========================================
+! Room 24: Dry Ridged Area
+!========================================
+Object room24 "Dry Ridged Area"
+with
+  description "A dry and ridged area extends around you, which to the east becomes a rugged terrain. To the north, the computer reports a military zone, and from here you can also proceed west.",
+  n_to room19,
+  e_to room25,
+  w_to room18,
+  before
+  [;
+    Go:
+      if ((selected_direction == e_to || selected_direction == n_to || selected_direction == w_to) && player notin vehicle)
+        print_ret (string)YOU_NEED_TO_RIDE_VEHICLE;
+    Hint:
+      if (player notin vehicle)
+        print_ret (string)ENTER_VEHICLE_BEFORE_GOING, "north, east or west.";
+  ],
+has passable light;
+
+!----------------------------------------
+! Dry ridged area
+!----------------------------------------
+Object "dry ridged area" room24
+with
+  name 'dry' 'ridged' 'area' 'terrain',
+  description "This area used to have meadows and gentle hills, but now only the ridged terrain hints at its past.",
+has scenery;
+
+!========================================
+! Room 25: Rugged Area
+!========================================
+Object room25 "Rugged Area"
+with
+  description "You're crossing a highly rugged area. You sense a progressive increase in humidity to the south and east, while to the west, an arid and ridged area opens up.",
+  s_to room31,
+  e_to room26,
+  w_to room24,
+  before
+  [;
+    Go:
+      if ((selected_direction == w_to) && player notin vehicle)
+        print_ret (string)YOU_NEED_TO_RIDE_VEHICLE;
+    Hint:
+      if (player notin vehicle)
+        print_ret (string)ENTER_VEHICLE_BEFORE_GOING, "west.";
+  ],
+has passable light;
+
+!----------------------------------------
+! Rugged area
+!----------------------------------------
+Object "rugged area" room25
+with
+  name 'highly' 'rugged' 'area',
+  description "The vehicle bounces up and down when you traverse this area and you feel like throwing up. It wouldn't be a smart move though, as you are wearing a suit.",
+has scenery;
+
+!========================================
+! Room 26: Muddy Area
+!========================================
+Object room26 "Muddy Area"
+with
+  description "You're crossing a muddy area, which extends towards the west and the south. A road leads to the north, and then it soon turns towards the east.",
+  n_to room29,
+  s_to room27,
+  w_to room25,
+has light;
+
+!----------------------------------------
+! Road
+!----------------------------------------
+Object "road" room26
+with
+  name 'road',
+  description "It heads towards the north, but soon turns eastbound.",
+has scenery;
+
+!========================================
+! Room 27: Very Muddy Area
+!========================================
+Object room27 "Very Muddy Area"
+with
+  description "You're crossing a very muddy area, which extends towards the west and the north. From here you can also go south.",
+  n_to room26,
+  s_to room33,
+  w_to room31,
+has light;
+
+!========================================
+! Room 28: Sector E of Komen City
+!========================================
+Object room28 "Sector E of Komen City"
+with
+  description"You're in Sector E of Komen City. It's the first sector that one encounters when entering town but, despite what you would expect, it looks empty and there's nothing special about here. From here you can proceed east or west.",
+  e_to room29,
+  w_to room39,
+has light;
+
+!----------------------------------------
+! Sector E of Komen City
+!----------------------------------------
+Object "sector E of Komen City" room28
+with
+  name 'sector' 'e//' 'of' 'komen' 'city' 'town',
+  description "It looks empty and uninteresting.",
+has scenery;
+
+!========================================
+! Room 29: Dangerous Quicksand
+!========================================
+Object room29 "Dangerous Quicksand"
+with
+  description "The terrain here turns into quicksand, at the centre of which a hand sticks out. From this position you can proceed east, west or north. The road leading north soon turns westbound.",
+  n_to room26,
+  e_to room42,
+  w_to room28,
+has light;
+
+!----------------------------------------
+! Road
+!----------------------------------------
+Object "road" room29
+with
+  name 'road',
+  description "It heads towards the north, but soon turns westbound.",
+has scenery;
+
+!----------------------------------------
+! Dangerous quicksand
+!----------------------------------------
+Object "quicksand" room29
+with
+  name 'very' 'dangerous' 'quicksand' 'sand' 'soil' 'terrain',
+  description "It's a particularly waterlogged terrain, and it's easy to get sucked in if you're not careful.",
+  before
+  [;
+    Dig:
+      "You don't have a proper tool with you, and it would be pointless anyway.";
+  ],
+has scenery;
+
+!----------------------------------------
+! Hand
+!----------------------------------------
+Object "hand" room29
+with
+  name 'hand',
+  description "It probably belongs to one of Komen's guards, who was likely carrying the chest you see a few meters away. The rest of the body is buried in the quicksand.",
+  before
+  [;
+    Pull, Take:
+      "You have no way to get close to it, and you wouldn't know how to retrieve the body to give it a proper burial. You'll come back when all of this is over.";
+    Shoot:
+      "Why? The hand doesn't pose any danger to you.";
+  ],
+has static;
+
+!----------------------------------------
+! Metal chest
+!----------------------------------------
+Object chest "metal chest" room29 !item06
+with
+  name 'metal' 'chest',
+  description
+  [;
+    print "It's a metal chest, possibly lost by the owner of the hand you see sticking out from the sand. It doesn't seem to have a keyhole, but maybe the locking mechanism is hidden. Also, it's far enough from the hand so you think it's safe to walk around it. ";
+    <<Search self>>;
+  ],
+  before
+  [;
+    Take:
+      "It's stuck in the quicksand.";
+    Shoot:
+      "You'd better not. You could damage its content. Besides, there's no point trying to stun inanimate objects.";
+  ],
+  with_key key,
+has static container lockable locked openable;
+
+!----------------------------------------
+! Piece of parchment
+!----------------------------------------
+Object parchment "piece of parchment" chest !item15
+with
+  name 'piece' 'of' 'parchment',
+  description "It's a piece of an old parchment. There's something written on it.",
+  before
+  [;
+    Read:
+      give parchment general;
+      if (key has general)
+      {
+        move saturn to room43;
+        "Using the code written on the key you decrypt the writing on the parchment. It says, 'Press Saturn, turn three times'.";
+      }
+      "The writing is unreadable, as if it was scrambled with a code.";
+  ],
+has;
+
+!========================================
+! Room 30: Swampy Area
+!========================================
+Object room30 "Swampy Area"
+with
+  description "The swampy area you entered has nothing noteworthy besides the high humidity level. It looks like there's nothing to do here, so when you are done you can go back east from where you came.",
+  e_to room31,
+has light;
+
+!----------------------------------------
+! Swampy area
+!----------------------------------------
+Object "swampy area" room30
+with
+  name 'high' 'humidity' 'level' 'swampy' 'area' 'vegetation',
+  description "You are in a swamp, and there's nothing else apart from humidity and vegetation. And bugs. Lots of bugs.",
+has scenery;
+
+!----------------------------------------
+! Bugs
+!----------------------------------------
+Object "bugs" room30
+with
+  name 'bugs',
+  description "They buzz around you and are very annoying. You'd better leave this place before one of them stings you transmitting who knows what desease.",
+has scenery pluralname;
+
+!========================================
+! Room 31: Between Marshy Areas
+!========================================
+Object room31 "Between Swampy Areas"
+with
+  description "You've reached a point between swampy areas where the terrain is getting increasingly softer. You can proceed towards the east, the west, or towards the north.",
+  n_to room25,
+  e_to room27,
+  w_to room30,
+has light;
+
+!----------------------------------------
+! Between marshy areas
+!----------------------------------------
+Object "swampy areas" room31
+with
+  name 'swampy' 'areas',
+  description "There are nothing special about them, apart from the high humidity and the bugs.",
+has scenery;
+
+!========================================
+! Room 32: Muddy Area
+!========================================
+! removed from game
+
+!----------------------------------------
+! Muddy area (floating object)
+!----------------------------------------
+Object "muddy area"
+with
+  name 'very' 'muddy' 'area' 'mud',
+  description "The area is slippery, so you'd better be careful. If you fall and hurt yourself it could be a problem to fight Komen.",
+  found_in room26 room27,
+has scenery;
+
+!========================================
+! Room 33: Impassable Area
+!========================================
+Object room33 "Impassable Area"
+with
+  description "You've reached an impassable area, for the most part formed by water-soaked soil, which makes it extremely difficult to cross it on foot. To the east, you can glimpse the walls of a city, while to the north, you can see a marshy area with slightly more stable and passable terrain.",
+  n_to room27,
+  e_to room34,
+  before
+  [;
+    Go:
+      if (selected_direction == e_to && player notin tank)
+        print_ret (string)YOU_NEED_TO_RIDE_tank;
+    Hint:
+      if (player notin tank)
+        print_ret (string)ENTER_VEHICLE_BEFORE_GOING, "east.";
+  ],
+has passable light;
+
+!----------------------------------------
+! Impassable area
+!----------------------------------------
+Object "impassable area" room33
+with
+  name 'impassable' 'area',
+  description "Despite the name, the area can be crossed with the help of an amphibious tank.",
+has scenery;
+
+!----------------------------------------
+! Water-soaked soil (floating object)
+!----------------------------------------
+Object "water-soaked soil"
+with
+  name 'water-soaked' 'soil',
+  description "Due to the nature of the soil you cannot cross it on foot.",
+  found_in room33 room34 room35,
+has scenery;
+
+!----------------------------------------
+! Amphibious tank
+!----------------------------------------
+Object tank "amphibious tank" room33
+with
+  article "an",
+  name 'amphibious' 'tank',
+  invent
+  [;
+    if (inventory_stage == 2 && child(self) == 0)
+      rtrue;
+  ],
+  description
+  [;
+    print "This amphibious tank was probably left here by the Imperial Guard. You can use it to cross the impassable area in the vicinity of Komen City. ";
+    if (player in self)
+      print "You're currently sitting in it. ";
+    <<Search self>>;
+  ],
+  react_before
+  [;
+    if (player notin self)
+      rfalse;
+    if (noun == nothing)
+      rfalse;
+    if (action == ##Examine or ##Go)
+      rfalse;
+    if (CommonAncestor(parent(player), noun) ~= self)
+      "You can't reach ", (the)noun, " while you're in the tank.";
+    Insert, PutOn:
+      if (CommonAncestor(parent(player), second) ~= self)
+        "You can't reach ", (the)second, " while you're in the tank.";
+  ],
+  before
+  [ destination;
+    Go:
+      destination = location.(direction_properties_array->selected_direction_index);
+      if (destination ofclass Object)
+      {
+        if (destination has door || destination hasnt passable)
+        {
+          print (string)CANT_TAKE_VEHICLE_THAT_WAY, "^";
+          return 2;
+        }
+      }
+      return 1;
+    Shoot:
+      "It's an armored vehicle... Besides, if you damage it, you'll be stuck forever.";
+  ],
+  after
+  [;
+    Enter:
+      "You get into the tank.";
+    Exit, GetOff:
+      "You get out of the tank.";
+  ],
+has enterable static container open;
+
+!========================================
+! Room 34: Near Fortified City of Komen
+!========================================
+Object room34 "Near Fortified City of Komen"
+with
+  description "From this position, towards the north, you can see Komen City. Even from this distance, the city appears divided into sectors but they are not reachable from here. You'll have to find another way around. Your tank allows you to proceed east or west.",
+  e_to room35,
+  w_to room33,
+  before
+  [;
+    Go:
+      if ((selected_direction == e_to || selected_direction == w_to) && player notin tank)
+        print_ret (string)YOU_NEED_TO_RIDE_tank;
+    Hint:
+      if (player notin tank)
+        print_ret (string)ENTER_VEHICLE_BEFORE_GOING, "east or west.";
+  ],
+has passable light;
+
+!----------------------------------------
+! Komen City (floating object)
+!----------------------------------------
+Object "komen city" room34
+with
+  name 'komen' 'city' 'walls',
+  description "It was beautiful, as Thalos City was when you were little. And then Fhenor and Komen ruined them.",
+  found_in room33 room34,
+has scenery;
+
+!========================================
+! Room 35: Marshy Area
+!========================================
+Object room35 "Marshy Area"
+with
+  description"You are now in the close vicinity of Komen City and have reached another marshy and unhealthy area, which extends towards the north. Due to the vegetation, the city itself can't be seen from this position. From here you can only go back west.",
+  w_to room34,
+  before
+  [;
+    Go:
+      if (selected_direction == w_to && player notin tank)
+        print_ret (string)YOU_NEED_TO_RIDE_tank;
+    Hint:
+      if (player notin tank)
+        print_ret (string)ENTER_VEHICLE_BEFORE_GOING, "west.";
+  ],
+has passable light;
+
+!----------------------------------------
+! Marshy area
+!----------------------------------------
+Object "marshy area" room35
+with
+  name 'marshy' 'unhealthy' 'area',
+  description "Thalos has many different biomes, and the landscape keeps changing. One of them is the marshy area where you are now.",
+has scenery;
+
+!----------------------------------------
+! Vegetation
+!----------------------------------------
+Object "vegetation" room35
+with
+  name 'lushy' 'vegetation',
+  description "It's very high and lush, so you cannot seen what's beyond it.",
+has scenery;
+
+!----------------------------------------
+! Strange animal with pink fur
+!----------------------------------------
+Object animal "strange animal" room35
+with
+  name 'strange' 'animal' 'pink' 'fur',
+  short_name
+  [;
+    if (self has general)
+      print "dead ";
+    rfalse;
+  ],
+  description
+  [;
+    print "It's a small animal with pink fur. You have no memories of such an animal from when you were a kid, but you used to live far away from here, and that may explain it. ";
+    if (self hasnt general)
+      "It doesn't seem aggressive, and it might be a good food source.";
+    else
+      "The pink fur is gone, now that you've roasted the animal.";
+  ],
+  before
+  [;
+    Attack, Burn, Shoot:
+      if (second == nothing)
+        "You should tell me what you want to use for this action.";
+      if (self has general)
+        "It's already roasted enough.";
+      if (second == rifle)
+        "You take aim with your rifle, and then remember it's set on 'stun', so you desist.";
+      if (flamethrower in player)
+      {
+        if (reservoir has general)
+        {
+          give self general;
+          move meat to location;
+          "A tongue of fire erupts from the powerful flamethrower, enveloping the small animal and roasting it. A delicious scent of browned meat spreads everywhere.";
+        }
+        "It looks like the flamethrower is not loaded.";
+      }
+    Take:
+      if (self has general)
+        "The animal itself is not important now.";
+      "The small animal starts to run around in circles. It's very fast, and despite your efforts you can't reach it.";
+  ],
+has animate neuter;
+
+!----------------------------------------
+! Body of a strange animal
+!----------------------------------------
+Object meat "roasted meat"
+with
+  article "some",
+  name 'lump' 'of' 'roasted' 'meat',
+  description
+  [;
+    if (self hasnt moved)
+      "After you burned the animal with the flamethrower, a lump of roasted meat is now exposed and possibly edible.";
+    "It's a lump of roasted meat that you've taken from a strange animal. You hope it's edible.";
+  ],
+  before
+  [;
+    Eat:
+      move self to limbo;
+      give player general;
+      "You start eating the meat and realise how hungry you were. It must be very high in proteins, as you feel much stronger now.";
+  ],
+has edible;
+
+!========================================
+! Room 36: Sector H of Komen City
+!========================================
+Object room36 "Sector H of Komen City"
+with
+  description "You're in Sector H of the city. As this one used to be the financial district, tall buildings hosting offices and the like rise above ground level. There is nothing special about them. From here the possible directions are east, west and north.",
+  n_to room38,
+  e_to room37,
+  w_to room41,
+has light;
+
+!----------------------------------------
+! Sector H of Komen City
+!----------------------------------------
+Object "sector H" room36
+with
+  name 'sector' 'h//' 'of' 'komen' 'city',
+  description "It's the financial sector of Komen, but there's no financing to do since the war started.",
+has scenery;
+
+!----------------------------------------
+! Tall Buildings
+!----------------------------------------
+Object "tall buildings" room36
+with
+  name 'tall' 'building' 'buildings' 'offices' 'financial' 'district',
+  description "They rise high towards the sky, but they seem uninhabited now.",
+  before
+  [;
+    Enter:
+      "It's highly unlikely that Komen hides there, so there's no point in entering.";
+  ],
+has scenery pluralname;
+
+!========================================
+! Room 37: TOP Sector of Komen City
+!========================================
+Object room37 "TOP Sector of Komen City"
+with
+  description "You've arrived in the mysterious TOP Sector of Komen City. The most noticeable feature here is the statue built at its centre. The only exit leads west, back to where you came.",
+  w_to room36,
+has light;
+
+!----------------------------------------
+! TOP sector of Komen City
+!----------------------------------------
+Object "TOP sector" room37
+with
+  name 'top' 'sector' 'of' 'komen' 'city',
+  description "This used to be the most important part of the city, where citizens gathered to spend time together and attend the various events held here.",
+has scenery;
+
+!----------------------------------------
+! Statue
+!----------------------------------------
+Object statue "statue" room37
+with
+  name 'statue',
+  description
+  [;
+    print"The statue dominates the scenery. It represents Komen, the tyrant, extending his power over Thalos. What no one knows is that the original head was taken away and replaced with the cursed visage. ";
+    if (visage notin statue)
+      "The statue doesn't look so imposing now that you've removed its head.";
+    "That's what the Keeper meant when he mentioned hiding something in plain sight.";
+  ],
+  before
+  [;
+    Receive:
+      if (noun ~= visage)
+          "You cannot put that on the statue.";
+      move visage to self;
+      visage.time_left = 0;
+      suit.time_left = 0;
+      sack.time_left = 0;
+      StopDaemon(visage);
+      StopDaemon(suit);
+      StopDaemon(sack);
+      "You put the visage back on the statue and immediately feel relieved.";
+  ],
+has static supporter;
+
+!----------------------------------------
+! Cursed Visage
+!----------------------------------------
+Object visage "cursed visage" statue
+with
+  article "the",
+  name 'cursed' 'visage' 'head' 'artifact' 'relic',
+  description "It's the ancient artifact that, according to the legend, can overcome Komen's psychic power and defeat him.",
+  before
+  [;
+    Give, Show:
+      if (player in room47)
+      {
+        StopDaemon(komen);
+        EndingSequence();
+        rtrue;
+      }
+    Take:
+      if (((visage notin sack) && (suit hasnt worn)) || ((visage in sack) && (suit hasnt worn)))
+      {
+        StartDaemon(visage);
+        StopDaemon(sack);
+        sack.time_left = 0;
+      }
+      if (((visage notin sack) && (suit has worn)) || ((visage in sack) && (suit has worn)))
+      {
+        StartDaemon(suit);
+        StopDaemon(sack);
+        sack.time_left = 0;
+      }
+      move visage to player;
+      if (player in room47)
+      {
+        StopDaemon(komen);
+        EndingSequence();
+        rtrue;
+      }
+      print"You take the visage and put it in your inventory.^";
+      rtrue;
+    Drop:
+      if (player in room47)
+      {
+        StopDaemon(komen);
+        EndingSequence();
+        rtrue;
+      }
+      if (visage in sack)
+        print"You take the visage out of the sack, and drop it. ";
+      if ((visage in sack) && (suit has worn))
+        print"Even though protected by the radiation, you still feel relieved after dropping it.";
+      move visage to location;
+      visage.time_left = 0;
+      suit.time_left = 0;
+      sack.time_left = 0;
+      StopDaemon(visage);
+      StopDaemon(suit);
+      StopDaemon(sack);
+      print"You drop the visage and immediately feel relieved. ";
+      if (suit has worn)
+        "The suit starts repairing itself. Maybe its fibers are composed by nanomachines?";
+      "";
+  ],
+  daemon
+  [;
+    self.time_left++;
+    switch (self.time_left)
+    {
+      1: "^The dreadful and obscure powers of the visage starts affecting you.";
+      2: "^The world around you starts spinning. You'd better do something now!";
+      3: StopDaemon(self);
+         deadflag = 1;
+         "^The power of the cursed visage drains your soul. You kneel on the ground, and then you fall face down. A few moments afterward you are dead. It looks like Thalos will have to wait some more before being freed from its dictator.";
+    }
+  ],
+  time_left 0,
+has;
+
+!========================================
+! Room 38: Sector D of Komen City
+!========================================
+Object room38 "Sector D of Komen City"
+with
+  description "You're in Sector D of Komen City, a pivoting point in the city from which roads branch off to the north, south and east.",
+  n_to room40,
+  s_to room36,
+  e_to room39,
+has light;
+
+!----------------------------------------
+! Sector D of Komen City
+!----------------------------------------
+Object "sector D" room38
+with
+  name 'sector' 'd//' 'of' 'komen' 'city',
+  description "This sector is just a junction point for the other parts of the city. It's pretty anonymous.",
+has scenery;
+
+!----------------------------------------
+! Roads
+!----------------------------------------
+Object "roads" room38
+with
+  name 'road' 'roads',
+  description "The branch off to the north, south and east. There's nothing special about them.",
+has scenery;
+
+!========================================
+! Room 39: Sector Y of Komen City
+!========================================
+Object room39 "Sector Y of Komen City"
+with
+  description "You've reached Sector Y, a populous place with lots of shops and restaurants. As a fierce battle seems to have taken place here, most of them are either closed or destroyed. The sector extends from east to west, with exits in both directions.",
+  e_to room28,
+  w_to room38,
+has light;
+
+!----------------------------------------
+! Sector Y of Komen City
+!----------------------------------------
+Object "sector Y" room39
+with
+  name 'sector' 'y//' 'of' 'komen' 'city',
+  description "This is one of the most popular places in town. Or used to be, at least.",
+has scenery;
+
+!----------------------------------------
+! Shops and restaurants
+!----------------------------------------
+Object "shops and restaurants" room39
+with
+  name 'shop' 'shops' 'restaurants' 'activities',
+  description "There are all kinds of activities, but they are all closed.",
+has scenery;
+
+!========================================
+! Room 40: Sector X of Komen City
+!========================================
+Object room40 "Sector X of Komen City"
+with
+  description "You've entered Sector X, where Komen's soldiers often hang out. The only exit is towards the south.",
+  s_to room38,
+has light;
+
+!----------------------------------------
+! Sector X of Komen City
+!----------------------------------------
+Object "sector X" room40
+with
+  name 'sector' 'x//' 'of' 'komen' 'city',
+  description "This is a small sector, where soldiers often gather to spend some time during their off-duty hours.",
+has scenery;
+
+!----------------------------------------
+! Armed soldier
+!----------------------------------------
+Object soldier "armed soldier" room40
+with
+  article "an",
+  name 'armed' 'soldier',
+  short_name
+  [;
+    if (self has general)
+      print "unconscious ";
+    rfalse;
+  ],
+  description
+  [;
+    print"This must be one of the last of Komen's loyalists remaining in the city. ";
+    if (soldier hasnt general)
+      "He's turned away from you, so you might be able to approach him undetected.";
+    "He's now lying on the ground unconscious.";
+  ],
+  life
+  [;
+    Ask, Talk:
+      "Do you want to be detected and possibly shot?";
+  ],
+  before
+  [;
+    Attack:
+      "Choose a way to knock him down without killing him.";
+    Shoot:
+      if (second == nothing)
+        "You should tell me what you want to use for this action.";
+      if (second == flamethrower && flamethrower notin player)
+        "You're not holding the flamethrower.";
+      if (second == flamethrower && flamethrower in player)
+        "Remember when we said that you didn't want to kill people on your home planet? Well, this is one of those cases.";
+      if (soldier hasnt general)
+      {
+        give soldier general;
+        "You slowly get close to the soldier and, when within range, you open fire and stun him. He falls on the ground unconscious, and will be sleeping for a while.";
+      }
+      "He's already on the ground. I think that's enough.";
+    Search:
+      if (soldier hasnt general)
+        "Not when he's still alive and kicking.";
+      if (room40 hasnt general)
+      {
+        give room40 general;
+        move key to location;
+        "You search the soldier and find an electronic key.";
+      }
+      "You search the soldier again, but don't find anything else useful.";
+  ],
+has animate;
+
+!----------------------------------------
+! Electronic key
+!----------------------------------------
+Object key "electronic key"
+with
+  article "an",
+  name 'electronic' 'card' 'key',
+  description
+  [;
+    print"It's an electronic key, shaped like a card. It seems to be one of those cards used to give access to important places. There's something written on it. ";
+    if (key hasnt general)
+      "You should read what it says.";
+    "";
+  ],
+  before
+  [;
+    Read:
+      give key general;
+      print"Embossed on the key are a set of symbols that you can use to decrypt a coded message. ";
+      if (parchment hasnt moved)
+        "You wonder what it's for.";
+      if (parchment has general)
+      {
+        move saturn to room43;
+        "Using the symbols, you decript the parchment. It says, 'Press Saturn, turn three times'.";
+      }
+  ],
+has;
+
+!========================================
+! Room 41: Sector M of Komen City
+!========================================
+Object room41 "Sector M of Komen City"
+with
+  description "You're in Sector M, the industrial area of the city, where smoke and pollution make the air barely breathable. There's nothing useful here, and when you're done, you can go back to where you came by going east.",
+  e_to room36,
+  before
+  [;
+    Smell:
+      "The smoke makes it hard to breathe. As you have nothing to do here, you'd better go back where the air has a better quality.";
+  ],
+has light;
+
+!----------------------------------------
+! Sector M of Komen City
+!----------------------------------------
+Object "sector M" room41
+with
+  name 'sector' 'm//' 'of' 'komen' 'city',
+  description "This is the industrial part of the city, as testified by the pollution.",
+has scenery;
+
+!----------------------------------------
+! Smoke and pollution
+!----------------------------------------
+Object "smoke" room41
+with
+  name 'fumes' 'smoke' 'and' 'pollution' 'industrial' 'area',
+  description "It's hard to breathe due to the smoke, and everything is darkened due to the fumes and the smoke.",
+has scenery;
+
+!========================================
+! Room 42: Entrance of Majestic Palace
+!========================================
+Object room42 "Entrance of Majestic Palace"
+with
+  description "You've reached the entrance of the majestic palace where, according to your information, Komen is now hiding. You've heard that the palace is full of traps, so you'd better pay attention. You can enter the palace towards the east, or go back to the quicksands by going west.",
+  e_to room48,
+  w_to room29,
+  in_to room48,
+has light;
+
+!----------------------------------------
+! Entrance
+!----------------------------------------
+Object "entrance" room42
+with
+  name 'limestone' 'carvings' 'entrance' 'stars' 'and' 'planets',
+  description "The entrance is made of limestone, with some carvings on it depicting stars and planets. There's nothing special about them.",
+has scenery;
+
+!----------------------------------------
+! Majestic palace
+!----------------------------------------
+Object "majestic palace"
+with
+  name 'majestic' 'palace',
+  description "This place did not exist when you were a kid living here on Thalos. Judging by its size, Komen undoubtedly has megalomaniac tendencies. And he must also be paranoid, given where he built this palace, right at the edge of quicksand.",
+  before
+  [;
+    Enter:
+      if (self in room42)
+        <<Go FAKE_IN_OBJ>>;
+    Exit:
+      if (self in room48)
+        <<Go FAKE_OUT_OBJ>>;
+  ],
+  found_in room42 room48,
+has scenery;
+
+!========================================
+! Room 48: Antechamber Room
+!========================================
+Object room48 "Antechamber Room"
+with
+  description
+  [;
+    "This room has a bunch of exits in all directions, but most of them are blocked. A staircase would lead up, but it has been destroyed during the battle. Aside from the west exit, the only feasible exit is the one leading south.";
+  ],
+  s_to room43,
+  w_to room42,
+  out_to room42,
+  n_to "The north exit is blocked by collapsed debris. There's nothing you can do to remove it.",
+  e_to "The east exit is blcked by a heavy door, that has been barred. There's no way to open it.",
+  u_to "The staircase leading up has been destroyed. If Komen hides somewhere in the palace, it's most likely towards the south.",
+has light;
+
+!----------------------------------------
+! Debris
+!----------------------------------------
+Object "debris" room48
+with
+  name 'collapsed' 'debris' 'destruction',
+  description
+  [;
+    "A fierce battle must have been fought here. The destruction is everywhere.";
+  ],
+  before
+  [;
+    Search:
+      "You search the debris, but don't find anything useful.";
+  ],
+has scenery;
+
+!----------------------------------------
+! Barred Door
+!----------------------------------------
+Object "barred door" room48
+with
+  name 'heavy' 'metal' 'metallic' 'barred' 'door',
+  description
+  [;
+    "The heavy door is made of heavy metal and, as if that wasn't enough, it's been barred. You can't open it.";
+  ],
+  before
+  [;
+    Open:
+      "You can't open this door. Find another way to reach Komen.";
+  ],
+has scenery door;
+
+!----------------------------------------
+! Destroyed Staircase
+!----------------------------------------
+Object "destroyed staircase" room48
+with
+  name 'destroyed' 'staircase',
+  description
+  [;
+    "It probably led to where Komen had his apartments, but it's now totally useless.";
+  ],
+  before
+  [;
+    Enter, Climb:
+      "You can't go in that direction. You need to find another way to reach Komen.";
+  ],
+has scenery;
+
+!========================================
+! Room 43: Council Room
+!========================================
+Object room43 "Council Room"
+with
+  description
+  [;
+    print"You're in the council room. On one of the walls, you notice a magnificent star map. To the north, a passage leads to the entrance of the palace. ";
+    if (saturn has general)
+      print"After pressing Saturn, a new exit just opened towards the east.";
+    "";
+  ],
+  n_to room48,
+  e_to "There might be an exit there, but you are not sure how to open it.",
+has light;
+
+!----------------------------------------
+! Council room
+!----------------------------------------
+Object "council room" room43
+with
+  name 'council' 'room',
+  description "This is a wide room with all of the furniture needed for such a business. But you doubt it was used often, since tyrants don't usually accept any counseling.",
+has scenery;
+
+!----------------------------------------
+! Furniture
+!----------------------------------------
+Object "furniture" room43
+with
+  name 'furniture' 'big' 'table' 'chairs',
+  description "The most prominent feature is a big table with chairs, but there's nothing special about them so don't bother.",
+has scenery;
+
+!----------------------------------------
+! Chair
+!----------------------------------------
+Object chair "mahogany chair" room43
+with
+  name 'big' 'mahogany' 'chair',
+  description "It's a big mahogany chair, actually bigger than the others in the room. Maybe it's Komen's?",
+  before
+  [;
+    Climb:
+      if (self in player)
+        "You'll have to drop it first.";
+      if (player in self)
+        <<Exit self>>;
+      <<Enter self>>;
+    Enter:
+      if (self in player)
+        "You'll have to drop it first.";
+      if (verb_word == 'lie')
+        "It's not big enough to lie on.";
+      if (verb_word == 'sit')
+        "You sit down briefly, decide that you're wasting time and stand up again.";
+  ],
+  after
+  [;
+    Enter:
+      "You stand on the chair.";
+    Exit:
+      "You get off the chair.";
+  ],
+has enterable supporter;
+
+!----------------------------------------
+! Star Map
+!----------------------------------------
+Object "star map" room43
+with
+  name 'big' 'star' 'map' 'galaxy' 'drawing',
+  description
+  [;
+    print"The map depicts the portion of the galaxy where Thalos is. ";
+    if ((key has general) && (parchment has general))
+      "In one side of the map, as a reminder of where the colonies came from, there's a small artist's impression of the Solar System. Your eyes are attracted to Saturn.";
+    "It seems important, and it may hide something, but at present you have no clue where to look.";
+  ],
+has scenery;
+
+!----------------------------------------
+! Saturn
+!----------------------------------------
+Object saturn "saturn"
+with
+  name 'solar' 'system' 'saturn',
+  description "Among all the features of this small artist's impression your eyes fall on Saturn.",
+  before
+  [;
+    Pull:
+      "It looks like it can't only be pushed.";
+    Push:
+      if (self hasnt general)
+      {
+        give self general;
+        room43.e_to = room44;
+        "With a rumble, a new exit opens towards the east.";
+      }
+      else
+        "You already opened a way. There's no need to torment Saturn any more.";
+    Search, Touch:
+      if (self hasnt general)
+        "You touch the depiction of the planet, and realise it's raised above the rest of the drawing.";
+      "You've already pressed it, and it's now stuck inside at the same level of the rest of the map.";
+  ],
+has scenery;
+
+!========================================
+! Room 44: Room without Exits
+!========================================
+Object room44 "Room without Exits"
+with
+  description
+  [;
+    print"In this room there's nothing but a large metal wheel, placed in the centre of the floor. You can go back from where you came by going west. ";
+    if (wheel hasnt general)
+      "There might be an exit towards the north, but you are not sure how to open it.";
+    "After turning the wheel, you can also proceed north.";
+  ],
+  n_to "There might be an exit there, but you are not sure how to open it.",
+  w_to room43,
+has light;
+
+!----------------------------------------
+! Room without exits
+!----------------------------------------
+Object "room" room44
+with
+  name 'room' 'without' 'exits',
+  description "There actually is at least one exit, of course, the one to the west from where you came.",
+has scenery;
+
+!----------------------------------------
+! Metal Wheel
+!----------------------------------------
+Object wheel "metal wheel" room44
+with
+  name 'metal' 'steering' 'wheel',
+  description "It's a big wheel resembling a ship's steering wheel.",
+  before
+  [;
+    Turn:
+      if (player hasnt general)
+        "The wheel is very heavy, and you are not strong enough to turn it.";
+      else
+      {
+        if (self hasnt general)
+        {
+          give self general;
+          room44.n_to = room45;
+          "You turn the wheel and a portion of the wall moves aside revealing a northern exit.";
+        }
+        "You've already turned the wheel and opened a way north.";
+      }
+  ],
+has scenery;
+
+!========================================
+! Room 45: Empty Room
+!========================================
+Object room45 "Empty Room"
+with
+  description
+  [;
+    print"You're in an empty room of the palace of Komen and, on one of the walls, you notice a lever. You wonder why this room was built, if it was left empty. ";
+    if (lever hasnt general)
+      "The only exit is towards the south.";
+    "There are exists towards the east and towards the south.";
+  ],
+  e_to "There might be an exit over there, but at the moment you can't see it.",
+  s_to room44,
+has light;
+
+!----------------------------------------
+! Empty room
+!----------------------------------------
+Object "empty room" room45
+with
+  name 'empty' 'room',
+  description "It looks like an awful waste of space.",
+has scenery;
+
+!----------------------------------------
+! Lever
+!----------------------------------------
+Object lever "lever" room45
+with
+  name 'lever',
+  description "It's a sturdy lever that, for some reason, is set out of one's reach. Either Komen is really tall, or he used something to pull it. ",
+  before
+  [;
+    Push:
+      if (player notin chair)
+        "The lever is out of your reach.";
+      "It looks like it can't only be pulled.";
+    Pull:
+      if (player notin chair)
+        "The lever is out of your reach.";
+      if (self hasnt general)
+      {
+        give self general;
+        room45.e_to = room46;
+        "With a rumble, a new exit opens towards the east.";
+      }
+      else
+      {
+        give self ~general;
+        room45.e_to = "The eastern exit has closed.";
+        "With a rumble, the eastern exit closes again.";
+      }
+  ],
+has scenery;
+
+!========================================
+! Room 46: Heralds' Room
+!========================================
+Object room46 "Heralds' Room"
+with
+  description
+  [;
+    print"You're in the heralds' room inside the imperial palace. To the west, you notice the passage through which you came here";
+    if (self has general)
+      print" and, after you turned the coat-of-arms, you can also proceed towards the east";
+    ".";
+  ],
+  e_to "It looks like the coat-of-arms could conceal an exit.",
+  w_to room45,
+has light;
+
+!----------------------------------------
+! Heralds' room
+!----------------------------------------
+Object "heralds' room" room46
+with
+  name 'heralds^' 'room',
+  description "The room is decorated as an old medieval place, which is rather weird as Thalos never had a medieval period like Earth did.",
+has scenery;
+
+!----------------------------------------
+! Coat-of-arms depicting a man with two faces
+!----------------------------------------
+Object coat_of_arms "coat-of-arms depicting a man with two faces" room46
+with
+  name 'shield' 'coat-of-arms' 'coat' 'of' 'arms' 'man' 'face' 'faces//p',
+  description "It's a decorative coat-of-arms that has been embellished with a man with two faces.",
+  before
+  [;
+    Search:
+      if (self.counter < 3)
+        "At a closer look, it seems that the faces can be turned.";
+      "You search the head on the coat-of-arms, but don't find anything useful.";
+    Turn:
+      if (self.counter == 3)
+        "There's no need to keep fiddling with that.";
+      if (self.counter < 2)
+      {
+        self.counter++;
+        "You turn the faces on the coat-of-arms and hear a click.";
+      }
+      room46.e_to = room47;
+      self.counter++;
+      give room46 general;
+      "You turn the faces one more time and, after a final click, the coat-of-arms moves aside. You can now proceed eastbound.";
+  ],
+  counter 0,
+has static;
+
+!========================================
+! Room 47: In Front of Komen
+!========================================
+Object room47 "In Front of Komen"
+with
+  description
+  [;
+    if (self hasnt visited)
+      StartDaemon(komen);
+    "In front of you stands, in all his evil, the terrible and merciless tyrant Komen and, in his gaze, you notice a flash of surprise for your unexpected intrusion. It lasts just a moment, less than a blink of an eye.";
+  ],
+  before
+  [;
+    Go:
+      "You are in front of Komen, the evil tyrant of Thalos. There's nowhere to run: it's either kill or die.";
+  ]
+has light;
+
+!----------------------------------------
+! Komen
+!----------------------------------------
+Object komen "Komen" room47
+with
+  name 'komen',
+  description "Komen the tyrant, the man feared by an entire planet, looks like an old man curved under the weight of years. If his posture is due to the passing of time or if his own psychic powers that consumed him, you can't tell. The only thing you know is that you can almost touch the aura of infinite evil he emits.",
+  life
+  [;
+    Attack:
+      "Indeed! How?";
+    Ask, Give, Show, Talk:
+      deadflag = 1;
+      "After a brief moment of surprise, the tyrant reacts with rage and projects the evil power of his mind onto you, killing you in less than an instant. All that effort for nothing...";
+  ],
+  before
+  [;
+    Shoot:
+      deadflag = 1;
+      "Before you even try to point your weapon at him, your mind is filled with images of horrible deaths. You feel like your head is about to explode, which actually happens less than a second later, when Komen's psychic power reaches its peak. Thalos is doomed, and there's no 'Plan B' this time.";
+  ],
+  daemon
+  [;
+    self.time_left++;
+    print "^Komen ";
+    switch (self.time_left)
+    {
+      1: "turns towards you. ~Who are you, scum?~";
+      2: "looks at you and scans your mind with his powers. ~Oh, you are Morgan Tyler, aren't you? I've been looking forward to this final confrontation.~";
+      3: "seems amused, but his powers are like a sharp point drilling into your brain. The pain is almost unbearable; either do something now or die.";
+      4: StopDaemon(self);
+         deadflag = 1;
+         "has grown tired of you. He extends an arm, and you feel like his fingers are penetrating your skull like red-hot blades. Then your head explodes, and all is lost.";
+    }
+  ],
+  time_left 0,
+has animate proper;
+
+[EndingSequence;
+  deadflag = 2;
+  "You take the visage and show it to Komen. The tyrant's face runs dry when his eyes fall in disbelief on the artifact, then his inhuman scream echoes through every room of his palace and his body explodes into a thousand fragments scattering all around.^^The next thing you do is get out of the palace, reach your vehicle, and contact your mothership orbiting around Thalos to report your victory. They call Earth and the news soon spreads throughout the entire system. The people flood the streets, cheering about the toppled dictator and claiming you as their new hero.^^Honestly, you are very tired and don't really care about such a title. You just want to go back to your old home, sit down, and remember your father and his friend, Markus. You only made it this far thanks to them.";
+];
+
+!========================================
+! Limbo
+!========================================
+Object limbo;
+
+!========================================
+! Printing rules
+!========================================
+[ consultWord word i;
+  for (i=0:i<WordLength(word):i++)
+    print (char)LowerCase(WordAddress(word)->i);
+];
+
+[ DoesntOrDont obj;
+  if (obj has pluralname)
+    print "don't";
+  else
+    print "doesn't";
+];
+
+[ firstConsultWord word i;
+  for (i=0:i<WordLength(word):i++)
+    if (i == 0)
+      print (char)UpperCase(WordAddress(word)->i);
+    else
+      print (char)LowerCase(WordAddress(word)->i);
+];
+
+!========================================
+! Other routines
+!========================================
+[ _UpdateDarkness p_silent _ceil _old_darkness _darkness;
+  if (location == thedark)
+    _old_darkness = true;
+  _ceil = ScopeCeiling(player);
+  if (_LookForLightInObj(_ceil, _ceil) == false)
+    _darkness = true;
+  if (_darkness ~= _old_darkness)
+    scope_modified = true;
+  if (_darkness)
+    location = thedark;
+  else
+    location = real_location;
+  if (_darkness ~= _old_darkness && p_silent == false)
+  {
+    new_line;
+    <Look>;
+  }
+];
+
+[ CantBeShot;
+  if (noun == player)
+    "Are you feeling suicidal?";
+  if (second == nothing && flamethrower in player)
+  {
+    print "(with the flamethrower)^";
+    second = flamethrower;
+  }
+  if ((noun ~= flamethrower) && (noun ~= rifle))
+    "You can't shoot anything with ", (ThatOrThose)second, ".";
+  rfalse;
+];
+
+[ LowerCase c; ! for ZSCII matching ISO 8859-1
+  switch (c)
+  {
+    'A' to 'Z': c = c + 32;
+    202, 204, 212, 214, 221: c--;
+    217, 218: c = c - 2;
+    158 to 160, 167, 168, 208 to 210: c = c - 3;
+    186 to 190, 196 to 200: c = c - 5 ;
+    175 to 180: c = c - 6;
+  }
+  return c;
+];
+
+[ PlayerDescription;
+  print"You are Morgan Tyler, a former citizen of Thalos and now a special agent of the Earth Government. You've infiltrated Thalos to help overthrow its current tyrant, Komen.";
+  "";
+];
+
+[ UpperCase c; ! for ZSCII matching ISO 8859-1
+  switch (c)
+  {
+    'a' to 'z': c = c - 32;
+    201, 203, 211, 213, 220: c++;
+    215, 216: c = c + 2;
+    155 to 157, 164, 165, 205 to 207: c = c + 3;
+    181 to 185, 191 to 195: c = c + 5 ;
+    169 to 174: c = c + 6;
+  }
+  return c;
+];
+
+!========================================
+! Grammar
+!========================================
+Extend 'ask'
+  * 'about' topic -> AskAbout;
+
+Extend 'lock' first
+  * noun -> Lock;
+
+Extend 'look'
+  * 'into' noun -> Search
+  * 'behind'/'under' noun -> LookUnder;
+
+Extend 'read' first
+  * noun -> Read;
+
+Extend only 'say' first
+  * topic -> Say;
+
+Extend only 'speak' replace
+  * -> Talk
+  * creature -> Talk
+  * noun -> Talk
+  * 'to'/'with' creature -> Talk
+  * 'to'/'with' noun -> Talk
+  * 'to'/'with' creature 'about' topic -> Ask
+  * 'to'/'with' noun 'about' topic -> Ask;
+
+Extend 'unlock' first
+  * noun -> Unlock;
+
+Verb meta 'about' 'info'
+  * -> About;
+
+Verb meta 'credits'
+  * -> Credits;
+
+Verb meta 'help' 'instructions'
+  * -> Help;
+
+Verb 'hint' 'clue'
+  * -> Hint;
+
+Verb 'inspect' = 'examine';
+
+Verb 'load'
+  * noun -> Load
+  * noun 'with' held -> Load;
+
+Verb 'shoot'
+  * -> Shoot
+  * held -> Shoot
+  * noun -> Shoot
+  * noun 'with' held -> Shoot
+  * 'at' noun -> Shoot
+  * 'at' noun 'with' held -> Shoot
+  * held 'at' noun -> Shoot reverse;
+
+verb 'stun' = 'shoot';
+
+Verb 'talk' 'babble' 'chat' 'communicate' 'converse' 'gab' 'gossip'
+  * -> Talk
+  * creature -> Talk
+  * noun -> Talk
+  * 'to'/'with' creature -> Talk
+  * 'to'/'with' noun -> Talk
+  * 'to'/'with' creature 'about' topic -> Ask
+  * 'to'/'with' noun 'about' topic -> Ask;
+
+Verb 'use'
+  * noun -> Use;
+
+Verb 'xyzzy' 'plover' 'plugh' 'yoho'
+  * -> MagicWord;
+
+!========================================
+! Actions
+!========================================
+[ AboutSub;
+  print "This game is an adaptation of the Italian adventure 'Morgan Tyler: Il Pianeta Maledetto' by Bonaventura Di Bello. It was originally written using The Quill and Illustrator and published by Edizioni Hobby S.r.l. on the cover tape of 'Viking', no. 2, February 1987 for the ZX Spectrum and Commodore 64.^^The data was extracted from the C64 version using UnQuill, translated to English and rewritten for a modern audience with the original author's permission. The new version includes many enhancements that weren't in the original. The coding was done using Inform 6 and the PunyInform library.^^";
+  <<Credits>>;
+];
+
+[ AskAboutSub x count npc;
+  objectloop (x in location && x has animate && x ~= player)
+  {
+    count++;
+    npc = x;
+  }
+  if (count == 0)
+    "There's no one here to answer your questions.";
+  if (count == 1)
+    <<Ask npc noun>>;
+  "As there are multiple characters here, you'll have to specify who to ask, e.g. ASK MAN ABOUT DOG.";
+];
+
+[ CreditsSub;
+  "Original concept and map by Gian Paolo Gentili.^Story and technical supervision by Bonaventura Di Bello.^English translation and game skeleton by Garry Francis.^Game redesign and coding Gianluca Girelli.^Playtesting by andrewj, Garry Francis, Pablo Martinez and Robert Eggleston.";
+];
+
+!Delete GoSub if diagonal directions are used
+[ GoSub _prop;
+  if (selected_direction == ne_to or nw_to or se_to or sw_to)
+    "There are no diagonal directions in this game.";
+  _prop = selected_direction;
+#Iftrue RUNTIME_ERRORS > RTE_MINIMUM;
+  if (_prop == 0)
+    return _RunTimeError(ERR_INVALID_DIR_PROP);
+#Endif;
+  return GoDir(_prop);
+];
+
+[ HelpSub;
+  "Tell me what to do using simple commands starting with a verb.^^Use LOOK (or L) to refresh the location description. Identify all the objects in the description and EXAMINE (or X) each one. Read responses carefully for hints.^^Use compass directions (N, S, E, W, U and D) to move around. Draw a map as you go.^^Use GET or TAKE to take objects and DROP to drop them again. Use WEAR to wear things like clothing and REMOVE to remove anything that's currently worn. Use INVENTORY (or I) to see what you're carrying and wearing.^^Use AGAIN (or G) to repeat the last command.^^Use UNDO to undo the last command if you make a mistake.^^Use SAVE to save the game and RESTORE to restore it again.^^There are over 100 verbs that you can use, so if something doesn't work, try a different verb or a different way of doing things. Use HINT if you get stuck.^^For full instructions, see the game page at <https://bdb-project.itch.io/cursed-planet>.";
+];
+
+[ HintSub;
+  "Examine everything you find and draw a map.";
+];
+
+[ LoadSub;
+  if (ObjectIsUntouchable(noun))
+    return;
+  "That would be a neat trick.";
+];
+
+[ LockSub k;
+  if (ObjectIsUntouchable(noun))
+    rtrue;
+  if (noun hasnt lockable)
+  {
+    PrintMsg(MSG_LOCK_NOT_A_LOCK, 'lock');
+    rtrue;
+  }
+  if (noun has locked)
+  {
+    PrintMsg(MSG_LOCK_ALREADY_LOCKED);
+    rtrue;
+  }
+  if (noun has open)
+  {
+    PrintMsg(MSG_LOCK_CLOSE_FIRST);
+    rtrue;
+  }
+  k = RunRoutines(noun, with_key);
+  if (k == nothing)
+    "You can't see how to lock ", (ItOrThem)noun, ".";
+  if (second == nothing && k ~= nothing && k in player)
+  {
+    second = k;
+    print "(with ", (the)second, ")^";
+  }
+  if (second == nothing)
+    "You don't have the key.";
+  if (second ~= k)
+  {
+    PrintMsg(MSG_LOCK_KEY_DOESNT_FIT);
+    rtrue;
+  }
+  give noun locked;
+  run_after_routines_msg = MSG_LOCK_DEFAULT;
+  run_after_routines_arg_1 = 'lock';
+];
+
+[ LookUnderSub;
+  if (location == thedark)
+    "But it's dark.";
+  "You find nothing of interest.";
+];
+
+[ MagicWordSub;
+  "Under the burden of the mission you need to accomplish, for a brief moment you think you see a weird green little creature moving around you.^^~Do. Or do not. There is no try~, you hear him say. Then, the creature is gone. You don't know why, but you feel a smile brightening your face.";
+];
+
+[ ReadSub;
+  if (ObjectIsUntouchable(noun))
+    rtrue;
+  "There's nothing legible on ", (ThatOrThose)noun, ".";
+];
+
+[ SaySub i;
+  if (consult_words == 0)
+    "You have nothing to say.";
+  print "~";
+  i = consult_from;
+  print (firstConsultWord)i++;
+  while (i < consult_from + consult_words)
+    print " ", (consultWord)i++;
+  print ".~^^";
+  wn = consult_from;
+  if (consult_words == 1 && NextWord() == 'xyzzy' or 'plover' or 'plugh' or 'yoho')
+    <<MagicWord>>;
+  if (AfterRoutines())
+    return;
+  "Nothing happens.";
+];
+
+[ ShootSub;
+  if (noun == nothing)
+    "You point your finger in the air and say, ~Bang!~";
+  if (ObjectIsUntouchable(noun))
+    rtrue;
+  if (CantBeShot())
+    rtrue;
+  "You can't just go around shooting things arbitrarily.";
+];
+
+[ TalkSub;
+  if (noun == nothing)
+    "You start talking to no one in particular.";
+  if (noun == player)
+    "You start talking to yourself, but it's a one-sided conversation.";
+  if (RunLife(noun, ##Talk))
+    rtrue;
+  print_ret (The)noun, " ", (IsOrAre)noun, " not very talkative.";
+];
+
+[ UnlockSub k;
+  if (ObjectIsUntouchable(noun))
+    rtrue;
+  if (noun hasnt lockable)
+  {
+    PrintMsg(MSG_UNLOCK_NOT_A_LOCK, 'unlock');
+    rtrue;
+  }
+  if (noun hasnt locked)
+  {
+    PrintMsg(MSG_UNLOCK_ALREADY_UNLOCKED, 'unlock');
+    rtrue;
+  }
+  k = RunRoutines(noun, with_key);
+  if (k == nothing)
+    "You can't see how to unlock ", (ItOrThem)noun, ".";
+  if (second == nothing && k ~= nothing && k in player)
+  {
+    second = k;
+    print "(with ", (the)second, ")^";
+  }
+  if (second == nothing)
+    "You don't have the key.";
+  if (second ~= k)
+  {
+    PrintMsg(MSG_UNLOCK_KEY_DOESNT_FIT);
+    rtrue;
+  }
+  give noun ~locked;
+  run_after_routines_msg = MSG_UNLOCK_DEFAULT;
+  run_after_routines_arg_1 = 'unlock';
+];
+
+[ UseSub;
+  if (ObjectIsUntouchable(noun))
+    rtrue;
+  "You'll have to be more explicit than that.";
+];
+
+End;
